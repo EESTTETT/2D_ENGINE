@@ -1,0 +1,8 @@
+build/
+bin/
+lib/
+*.o
+*.a
+.DS_Store
+_update/
+
