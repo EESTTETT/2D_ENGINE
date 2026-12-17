@@ -16,7 +16,7 @@ namespace Engine {
         /// Update the projection (e.g. on window resize).
         void SetProjection(float left, float right, float bottom, float top);
 
-        // ── Transform ───────────────────────────────────────────────
+        // Transform
         const glm::vec3& GetPosition() const { return m_Position; }
         void  SetPosition(const glm::vec3& pos);
 
@@ -26,7 +26,7 @@ namespace Engine {
         float GetZoom() const { return m_Zoom; }
         void  SetZoom(float zoom);
 
-        // ── Matrices ────────────────────────────────────────────────
+        // Matrices
         const glm::mat4& GetProjectionMatrix()     const { return m_Projection; }
         const glm::mat4& GetViewMatrix()           const { return m_View;       }
         const glm::mat4& GetViewProjectionMatrix()  const { return m_ViewProjection; }

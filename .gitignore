@@ -4,5 +4,6 @@ lib/
 *.o
 *.a
 .DS_Store
-_update/
+imgui.ini
+assets/scenes/active_run.json
 

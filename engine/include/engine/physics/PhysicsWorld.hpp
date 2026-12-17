@@ -37,7 +37,7 @@ namespace Engine {
         /// Step the simulation forward by `dt` seconds.
         void Step(float dt, int subSteps = 4);
 
-        // ── Body creation ───────────────────────────────────────────
+        // Body creation
         /// Create a box-shaped body at the given position.
         /// @param halfSize  Half-extents of the box (width/2, height/2).
         /// @param density   Mass density (only matters for dynamic bodies).
@@ -45,17 +45,20 @@ namespace Engine {
         b2BodyId CreateBody(BodyType type,
                             const glm::vec2& position,
                             const glm::vec2& halfSize,
-                            float density  = 1.0f,
-                            float friction = 0.3f);
+                            float density       = 1.0f,
+                            float friction      = 0.3f,
+                            float angleRad      = 0.0f,
+                            bool  fixedRotation = false);
 
-        // ── Queries ─────────────────────────────────────────────────
+        // Queries
         glm::vec2 GetPosition(b2BodyId body) const;
         float     GetRotation(b2BodyId body) const;  // radians
 
-        // ── Body manipulation ───────────────────────────────────────
+        // Body manipulation
         void SetLinearVelocity(b2BodyId body, const glm::vec2& vel);
         glm::vec2 GetLinearVelocity(b2BodyId body) const;
         void ApplyImpulse(b2BodyId body, const glm::vec2& impulse);
+        void SetTransform(b2BodyId body, const glm::vec2& position, float angleRad = 0.0f);
 
         b2WorldId GetWorldId() const { return m_WorldId; }
 

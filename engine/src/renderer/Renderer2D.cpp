@@ -14,7 +14,7 @@ namespace Engine {
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-        // ── Pre-generate all indices (0,1,2, 2,3,0, 4,5,6, ...) ─────
+        // Pre-generate all indices (0,1,2, 2,3,0, 4,5,6, ...)
         auto indices = std::make_unique<uint32_t[]>(MaxIndices);
         uint32_t offset = 0;
         for (uint32_t i = 0; i < MaxIndices; i += 6) {
@@ -27,33 +27,25 @@ namespace Engine {
             offset += 4;
         }
 
-        // ── VAO + dynamic VBO + static EBO ──────────────────────────
+        // VAO + dynamic VBO + static EBO
         s_Data.QuadVAO = std::make_unique<VertexArray>();
 
-        // Dynamic VBO — allocated but not filled yet
-        s_Data.QuadVBO = std::make_unique<VertexBuffer>(nullptr, MaxVertices * sizeof(QuadVertex));
-        s_Data.QuadVBO->SetLayout({
+        auto vbo = std::make_shared<VertexBuffer>(nullptr, MaxVertices * sizeof(QuadVertex));
+        vbo->SetLayout({
             { ShaderDataType::Float2, "a_Position" },
             { ShaderDataType::Float2, "a_TexCoord" },
             { ShaderDataType::Float4, "a_Color"    },
             { ShaderDataType::Float,  "a_TexIndex" }
         });
-        // We need to use a shared_ptr for AddVertexBuffer but we also keep a raw unique_ptr.
-        // Let's create a shared wrapper.
-        auto vboShared = std::shared_ptr<VertexBuffer>(s_Data.QuadVBO.release(), [](VertexBuffer* p){ delete p; });
-        s_Data.QuadVBO.reset(); // release ownership
-        s_Data.QuadVAO->AddVertexBuffer(vboShared);
+        s_Data.QuadVAO->AddVertexBuffer(vbo);
 
         auto ebo = std::make_shared<IndexBuffer>(indices.get(), MaxIndices);
         s_Data.QuadVAO->SetIndexBuffer(ebo);
 
-        // Keep raw ptr to VBO for glBufferSubData
-        s_Data.QuadVBO = std::unique_ptr<VertexBuffer>(nullptr); // we'll access via VAO
-
-        // ── CPU-side vertex buffer ──────────────────────────────────
+        // CPU-side vertex buffer
         s_Data.QuadVertexBufferBase = new QuadVertex[MaxVertices];
 
-        // ── Batch shader ────────────────────────────────────────────
+        // Batch shader
         s_Data.BatchShader = std::make_unique<Shader>(
             "assets/shaders/batch.vert",
             "assets/shaders/batch.frag"
@@ -65,7 +57,7 @@ namespace Engine {
         glUniform1iv(glGetUniformLocation(s_Data.BatchShader->GetID(), "u_Textures"),
                      MaxTextureSlots, samplers);
 
-        // ── 1x1 white texture (slot 0) ──────────────────────────────
+        // 1x1 white texture (slot 0)
         uint32_t whitePixel = 0xFFFFFFFF;
         s_Data.WhiteTexture = std::make_unique<Texture2D>(1, 1, &whitePixel);
         s_Data.TextureSlots[0] = s_Data.WhiteTexture.get();
@@ -133,42 +125,43 @@ namespace Engine {
         StartBatch();
     }
 
-    // ─── Internal: add 4 vertices for a quad ────────────────────────
+    float Renderer2D::ResolveTextureSlot(const Texture2D& texture) {
+        for (uint32_t i = 1; i < s_Data.TextureSlotIndex; ++i) {
+            if (s_Data.TextureSlots[i]->GetID() == texture.GetID())
+                return static_cast<float>(i);
+        }
+        if (s_Data.TextureSlotIndex >= MaxTextureSlots)
+            NextBatch();
+        float texIndex = static_cast<float>(s_Data.TextureSlotIndex);
+        s_Data.TextureSlots[s_Data.TextureSlotIndex++] = &texture;
+        return texIndex;
+    }
+
+    // Internal: add 4 vertices for a quad
     template <typename T>
     static void AddQuadVertices(T& data,
                                 const glm::vec2& position,
                                 const glm::vec2& size,
                                 float angleDeg,
                                 float texIndex,
-                                const glm::vec4& color,
-                                const glm::vec2* uvs = nullptr) {
+                                const glm::vec4& color) {
         float hw = size.x * 0.5f;
         float hh = size.y * 0.5f;
 
-        // Corner offsets from center
         glm::vec2 corners[4] = {
-            {-hw, -hh},  // bottom-left
-            { hw, -hh},  // bottom-right
-            { hw,  hh},  // top-right
-            {-hw,  hh}   // top-left
+            {-hw, -hh}, { hw, -hh}, { hw,  hh}, {-hw,  hh}
         };
 
-        // Rotate if needed
         if (angleDeg != 0.0f) {
             float rad = glm::radians(angleDeg);
-            float c = std::cos(rad);
-            float s = std::sin(rad);
-            for (auto& corner : corners) {
-                float x = corner.x * c - corner.y * s;
-                float y = corner.x * s + corner.y * c;
-                corner = {x, y};
-            }
+            float c = std::cos(rad), s = std::sin(rad);
+            for (auto& corner : corners)
+                corner = {corner.x * c - corner.y * s, corner.x * s + corner.y * c};
         }
 
-        constexpr glm::vec2 defaultUVs[4] = {
+        constexpr glm::vec2 texCoords[4] = {
             {0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}
         };
-        const glm::vec2* texCoords = uvs ? uvs : defaultUVs;
 
         for (int i = 0; i < 4; ++i) {
             data.QuadVertexBufferPtr->Position = position + corners[i];
@@ -182,63 +175,17 @@ namespace Engine {
         data.Stats.QuadCount++;
     }
 
-    // ─── DrawQuad (solid color) ─────────────────────────────────────
     void Renderer2D::DrawQuad(const glm::vec2& position,
                               const glm::vec2& size,
                               const glm::vec4& color) {
-        if (s_Data.QuadIndexCount >= MaxIndices)
-            NextBatch();
-
-        AddQuadVertices(s_Data, position, size, 0.0f, 0.0f, color);
+        DrawRotatedQuad(position, size, 0.0f, color);
     }
 
-    // ─── DrawQuad (textured) ────────────────────────────────────────
     void Renderer2D::DrawQuad(const glm::vec2& position,
                               const glm::vec2& size,
                               const Texture2D& texture,
                               const glm::vec4& tintColor) {
-        if (s_Data.QuadIndexCount >= MaxIndices)
-            NextBatch();
-
-        float texIndex = 0.0f;
-        for (uint32_t i = 1; i < s_Data.TextureSlotIndex; ++i) {
-            if (s_Data.TextureSlots[i]->GetID() == texture.GetID()) {
-                texIndex = static_cast<float>(i); break;
-            }
-        }
-        if (texIndex == 0.0f) {
-            if (s_Data.TextureSlotIndex >= MaxTextureSlots) NextBatch();
-            texIndex = static_cast<float>(s_Data.TextureSlotIndex);
-            s_Data.TextureSlots[s_Data.TextureSlotIndex] = &texture;
-            s_Data.TextureSlotIndex++;
-        }
-
-        AddQuadVertices(s_Data, position, size, 0.0f, texIndex, tintColor);
-    }
-
-    // ─── DrawQuad (SubTexture2D) ────────────────────────────────────
-    void Renderer2D::DrawQuad(const glm::vec2& position,
-                              const glm::vec2& size,
-                              const SubTexture2D& subTexture,
-                              const glm::vec4& tintColor) {
-        if (s_Data.QuadIndexCount >= MaxIndices)
-            NextBatch();
-
-        const auto& tex = subTexture.GetTexture();
-        float texIndex = 0.0f;
-        for (uint32_t i = 1; i < s_Data.TextureSlotIndex; ++i) {
-            if (s_Data.TextureSlots[i]->GetID() == tex.GetID()) {
-                texIndex = static_cast<float>(i); break;
-            }
-        }
-        if (texIndex == 0.0f) {
-            if (s_Data.TextureSlotIndex >= MaxTextureSlots) NextBatch();
-            texIndex = static_cast<float>(s_Data.TextureSlotIndex);
-            s_Data.TextureSlots[s_Data.TextureSlotIndex] = &tex;
-            s_Data.TextureSlotIndex++;
-        }
-
-        AddQuadVertices(s_Data, position, size, 0.0f, texIndex, tintColor, subTexture.GetTexCoords());
+        DrawRotatedQuad(position, size, 0.0f, texture, tintColor);
     }
 
     void Renderer2D::DrawRotatedQuad(const glm::vec2& position,
@@ -257,47 +204,8 @@ namespace Engine {
                                      const glm::vec4& tintColor) {
         if (s_Data.QuadIndexCount >= MaxIndices)
             NextBatch();
-
-        float texIndex = 0.0f;
-        for (uint32_t i = 1; i < s_Data.TextureSlotIndex; ++i) {
-            if (s_Data.TextureSlots[i]->GetID() == texture.GetID()) {
-                texIndex = static_cast<float>(i); break;
-            }
-        }
-        if (texIndex == 0.0f) {
-            if (s_Data.TextureSlotIndex >= MaxTextureSlots) NextBatch();
-            texIndex = static_cast<float>(s_Data.TextureSlotIndex);
-            s_Data.TextureSlots[s_Data.TextureSlotIndex] = &texture;
-            s_Data.TextureSlotIndex++;
-        }
-
+        float texIndex = ResolveTextureSlot(texture);
         AddQuadVertices(s_Data, position, size, angleDeg, texIndex, tintColor);
-    }
-
-    // ─── DrawRotatedQuad (SubTexture2D) ─────────────────────────────
-    void Renderer2D::DrawRotatedQuad(const glm::vec2& position,
-                                     const glm::vec2& size,
-                                     float angleDeg,
-                                     const SubTexture2D& subTexture,
-                                     const glm::vec4& tintColor) {
-        if (s_Data.QuadIndexCount >= MaxIndices)
-            NextBatch();
-
-        const auto& tex = subTexture.GetTexture();
-        float texIndex = 0.0f;
-        for (uint32_t i = 1; i < s_Data.TextureSlotIndex; ++i) {
-            if (s_Data.TextureSlots[i]->GetID() == tex.GetID()) {
-                texIndex = static_cast<float>(i); break;
-            }
-        }
-        if (texIndex == 0.0f) {
-            if (s_Data.TextureSlotIndex >= MaxTextureSlots) NextBatch();
-            texIndex = static_cast<float>(s_Data.TextureSlotIndex);
-            s_Data.TextureSlots[s_Data.TextureSlotIndex] = &tex;
-            s_Data.TextureSlotIndex++;
-        }
-
-        AddQuadVertices(s_Data, position, size, angleDeg, texIndex, tintColor, subTexture.GetTexCoords());
     }
 
     RenderStats Renderer2D::GetStats()  { return s_Data.Stats; }

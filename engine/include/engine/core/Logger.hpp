@@ -38,7 +38,7 @@ namespace Engine {
 
 } // namespace Engine
 
-// ─── Convenience macros ─────────────────────────────────────────────
+// Convenience macros
 #define LOG_INFO(...)  ::Engine::Logger::Info(__VA_ARGS__)
 #define LOG_WARN(...)  ::Engine::Logger::Warn(__VA_ARGS__)
 #define LOG_ERROR(...) ::Engine::Logger::Error(__VA_ARGS__)

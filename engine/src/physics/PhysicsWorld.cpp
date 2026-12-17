@@ -25,10 +25,14 @@ namespace Engine {
                                       const glm::vec2& position,
                                       const glm::vec2& halfSize,
                                       float density,
-                                      float friction) {
+                                      float friction,
+                                      float angleRad,
+                                      bool  fixedRotation) {
         b2BodyDef bodyDef = b2DefaultBodyDef();
         bodyDef.type     = static_cast<b2BodyType>(type);
         bodyDef.position = {position.x, position.y};
+        bodyDef.rotation = b2MakeRot(angleRad);
+        bodyDef.motionLocks.angularZ = fixedRotation;
 
         b2BodyId bodyId = b2CreateBody(m_WorldId, &bodyDef);
 
@@ -64,6 +68,13 @@ namespace Engine {
     void PhysicsWorld::ApplyImpulse(b2BodyId body, const glm::vec2& impulse) {
         b2Vec2 pos = b2Body_GetPosition(body);
         b2Body_ApplyLinearImpulseToCenter(body, {impulse.x, impulse.y}, true);
+    }
+
+    void PhysicsWorld::SetTransform(b2BodyId body, const glm::vec2& position, float angleRad) {
+        b2Body_SetTransform(body, {position.x, position.y}, b2MakeRot(angleRad));
+        b2Body_SetLinearVelocity(body, {0.0f, 0.0f});
+        b2Body_SetAngularVelocity(body, 0.0f);
+        b2Body_SetAwake(body, true);
     }
 
 } // namespace Engine

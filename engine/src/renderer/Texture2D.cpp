@@ -3,13 +3,13 @@
 
 #include <glad/gl.h>
 
-// stb_image — implementation compiled here (only once across the project)
+// stb_image - implementation compiled here (only once across the project)
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb/stb_image.h>
 
 namespace Engine {
 
-    // ─── Load from image file ───────────────────────────────────────
+    // Load from image file
     Texture2D::Texture2D(const std::string& path)
         : m_FilePath(path)
     {
@@ -17,7 +17,7 @@ namespace Engine {
         unsigned char* data = stbi_load(path.c_str(), &m_Width, &m_Height, &m_Channels, 0);
 
         if (!data) {
-            LOG_ERROR("Texture2D: failed to load \"%s\" — %s", path.c_str(), stbi_failure_reason());
+            LOG_ERROR("Texture2D: failed to load \"%s\" - %s", path.c_str(), stbi_failure_reason());
             return;
         }
 
@@ -48,7 +48,7 @@ namespace Engine {
         LOG_INFO("Texture2D loaded: \"%s\" (%dx%d, %d ch)", path.c_str(), m_Width, m_Height, m_Channels);
     }
 
-    // ─── Create from raw RGBA data ──────────────────────────────────
+    // Create from raw RGBA data
     Texture2D::Texture2D(uint32_t width, uint32_t height, const void* data)
         : m_Width(static_cast<int>(width))
         , m_Height(static_cast<int>(height))

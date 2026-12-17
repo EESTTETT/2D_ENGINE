@@ -5,7 +5,6 @@
 #include "engine/ecs/ScriptableEntity.hpp"
 #include "engine/renderer/Camera2D.hpp"
 #include "engine/renderer/Renderer2D.hpp"
-#include "engine/renderer/SubTexture2D.hpp"
 #include "engine/physics/PhysicsWorld.hpp"
 
 #include <set>

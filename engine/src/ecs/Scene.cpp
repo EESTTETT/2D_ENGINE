@@ -1,6 +1,5 @@
 #include "engine/ecs/Scene.hpp"
 #include "engine/core/Logger.hpp"
-#include "engine/renderer/SubTexture2D.hpp"
 
 #include <glm/glm.hpp>
 
@@ -16,6 +15,12 @@ namespace Engine {
 
     void Scene::DestroyEntity(Entity entity) {
         uint32_t id = entity.GetID();
+        if (HasComponent<RigidBodyComponent>(id)) {
+            auto& rb = GetComponent<RigidBodyComponent>(id);
+            if (rb.Initialized && b2Body_IsValid(rb.BodyId)) {
+                b2DestroyBody(rb.BodyId);
+            }
+        }
         // Call OnDestroy for scripts
         if (HasComponent<NativeScriptComponent>(id)) {
             auto& nsc = GetComponent<NativeScriptComponent>(id);
@@ -30,15 +35,17 @@ namespace Engine {
         m_Entities.erase(id);
     }
 
-    // ── Physics + Scripts system ─────────────────────────────────────
+    // Physics + Scripts system
     void Scene::OnUpdate(float dt, PhysicsWorld& physics) {
         // 1. Initialise rigid bodies
         Each<RigidBodyComponent>([&](uint32_t id, RigidBodyComponent& rb) {
             if (rb.Initialized) return;
             if (!HasComponent<TransformComponent>(id)) return;
             auto& tc = GetComponent<TransformComponent>(id);
+            bool lockRot = HasComponent<NativeScriptComponent>(id);
             rb.BodyId = physics.CreateBody(
-                rb.Type, tc.Position, rb.HalfSize, rb.Density, rb.Friction);
+                rb.Type, tc.Position, rb.HalfSize, rb.Density, rb.Friction,
+                glm::radians(tc.Rotation), lockRot);
             rb.Initialized = true;
         });
 
@@ -67,32 +74,9 @@ namespace Engine {
         });
     }
 
-    // ── Render system ───────────────────────────────────────────────
+    // Render system
     void Scene::OnRender(const Camera2D& camera) {
         Renderer2D::BeginScene(camera);
-
-        // Tilemaps (background)
-        Each<TilemapComponent>([&](uint32_t id, TilemapComponent& tm) {
-            if (!tm.TilesetTexture || tm.Tiles.empty()) return;
-            if (!HasComponent<TransformComponent>(id)) return;
-            auto& tc = GetComponent<TransformComponent>(id);
-
-            for (int y = 0; y < tm.MapHeight; ++y) {
-                for (int x = 0; x < tm.MapWidth; ++x) {
-                    int tileIdx = tm.GetTile(x, y);
-                    if (tileIdx < 0) continue;
-                    int col = tileIdx % tm.TilesetColumns;
-                    int row = tileIdx / tm.TilesetColumns;
-                    SubTexture2D sub = SubTexture2D::CreateFromGrid(
-                        *tm.TilesetTexture,
-                        {static_cast<float>(col), static_cast<float>(row)},
-                        tm.CellPixelSize);
-                    glm::vec2 worldPos = tc.Position + glm::vec2{
-                        x * tm.TileSize, y * tm.TileSize};
-                    Renderer2D::DrawQuad(worldPos, {tm.TileSize, tm.TileSize}, sub);
-                }
-            }
-        });
 
         // Sprites
         Each<SpriteComponent>([&](uint32_t id, SpriteComponent& sc) {

@@ -24,7 +24,7 @@ namespace Engine {
     ///
     /// Creates the window, sets up OpenGL context settings, and loads
     /// GL functions via GLAD.  The rendering surface is a plain OpenGL
-    /// framebuffer — no sfml-graphics dependency.
+    /// framebuffer - no sfml-graphics dependency.
     class Window {
     public:
         /// Construct and open the window immediately.

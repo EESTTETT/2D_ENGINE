@@ -25,11 +25,11 @@ namespace Engine {
             glDeleteRenderbuffers(1, &m_DepthAttachment);
         }
 
-        // ── Create FBO ──────────────────────────────────────────────
+        // Create FBO
         glGenFramebuffers(1, &m_FBO);
         glBindFramebuffer(GL_FRAMEBUFFER, m_FBO);
 
-        // ── Color attachment (texture) ──────────────────────────────
+        // Color attachment (texture)
         glGenTextures(1, &m_ColorAttachment);
         glBindTexture(GL_TEXTURE_2D, m_ColorAttachment);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_Width, m_Height, 0,
@@ -39,7 +39,7 @@ namespace Engine {
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                                GL_TEXTURE_2D, m_ColorAttachment, 0);
 
-        // ── Depth+Stencil attachment (renderbuffer) ─────────────────
+        // Depth+Stencil attachment (renderbuffer)
         glGenRenderbuffers(1, &m_DepthAttachment);
         glBindRenderbuffer(GL_RENDERBUFFER, m_DepthAttachment);
         glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, m_Width, m_Height);

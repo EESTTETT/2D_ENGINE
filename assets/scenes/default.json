@@ -1,0 +1,494 @@
+{
+  "entities": [
+    {
+      "id": 85,
+      "rigidbody": {
+        "density": 0.0,
+        "friction": 0.30000001192092896,
+        "halfSize": [
+          20.0,
+          1.0
+        ],
+        "type": 0
+      },
+      "sprite": {
+        "color": [
+          0.30000001192092896,
+          0.6499999761581421,
+          0.30000001192092896,
+          1.0
+        ],
+        "hasTexture": false,
+        "texture": ""
+      },
+      "tag": {
+        "name": "Ground"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          -10.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          40.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "id": 86,
+      "rigidbody": {
+        "density": 1.0,
+        "friction": 0.5,
+        "halfSize": [
+          0.5,
+          0.5
+        ],
+        "type": 2
+      },
+      "script": {
+        "type": "PlayerController"
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          0.8500000238418579,
+          0.10000000149011612,
+          1.0
+        ],
+        "hasTexture": false,
+        "texture": ""
+      },
+      "tag": {
+        "name": "Player"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          -8.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": 87,
+      "rigidbody": {
+        "density": 0.0,
+        "friction": 0.30000001192092896,
+        "halfSize": [
+          3.0,
+          0.30000001192092896
+        ],
+        "type": 0
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "hasTexture": false,
+        "texture": ""
+      },
+      "tag": {
+        "name": "Platform"
+      },
+      "transform": {
+        "position": [
+          -45.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          6.0,
+          0.6000000238418579
+        ]
+      }
+    },
+    {
+      "id": 88,
+      "rigidbody": {
+        "density": 0.0,
+        "friction": 0.30000001192092896,
+        "halfSize": [
+          3.0,
+          0.30000001192092896
+        ],
+        "type": 0
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "hasTexture": false,
+        "texture": ""
+      },
+      "tag": {
+        "name": "Platform"
+      },
+      "transform": {
+        "position": [
+          45.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          6.0,
+          0.6000000238418579
+        ]
+      }
+    },
+    {
+      "collectible": {
+        "baseY": 4.0,
+        "bobAmount": 0.15000000596046448,
+        "bobSpeed": 3.0,
+        "scoreValue": 10
+      },
+      "id": 89,
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hasTexture": true,
+        "texture": "coin"
+      },
+      "tag": {
+        "name": "Coin"
+      },
+      "transform": {
+        "position": [
+          45.0,
+          4.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.800000011920929,
+          0.800000011920929
+        ]
+      }
+    },
+    {
+      "collectible": {
+        "baseY": 4.0,
+        "bobAmount": 0.15000000596046448,
+        "bobSpeed": 3.0,
+        "scoreValue": 10
+      },
+      "id": 90,
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hasTexture": true,
+        "texture": "coin"
+      },
+      "tag": {
+        "name": "Coin"
+      },
+      "transform": {
+        "position": [
+          -45.0,
+          4.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.800000011920929,
+          0.800000011920929
+        ]
+      }
+    },
+    {
+      "id": 91,
+      "rigidbody": {
+        "density": 0.0,
+        "friction": 0.30000001192092896,
+        "halfSize": [
+          3.0,
+          0.30000001192092896
+        ],
+        "type": 0
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          0.05882352590560913,
+          0.0,
+          1.0
+        ],
+        "hasTexture": false,
+        "texture": ""
+      },
+      "tag": {
+        "name": "Platform"
+      },
+      "transform": {
+        "position": [
+          -42.0,
+          -5.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          6.0,
+          0.6000000238418579
+        ]
+      }
+    },
+    {
+      "id": 92,
+      "rigidbody": {
+        "density": 0.0,
+        "friction": 0.30000001192092896,
+        "halfSize": [
+          3.0,
+          0.30000001192092896
+        ],
+        "type": 0
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "hasTexture": false,
+        "texture": ""
+      },
+      "tag": {
+        "name": "Platform"
+      },
+      "transform": {
+        "position": [
+          42.0,
+          -5.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          6.0,
+          0.6000000238418579
+        ]
+      }
+    },
+    {
+      "collectible": {
+        "baseY": -2.0,
+        "bobAmount": 0.15000000596046448,
+        "bobSpeed": 3.0,
+        "scoreValue": 10
+      },
+      "id": 93,
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hasTexture": true,
+        "texture": "coin"
+      },
+      "tag": {
+        "name": "Coin"
+      },
+      "transform": {
+        "position": [
+          -44.0,
+          -2.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.800000011920929,
+          0.800000011920929
+        ]
+      }
+    },
+    {
+      "collectible": {
+        "baseY": -2.0,
+        "bobAmount": 0.15000000596046448,
+        "bobSpeed": 3.0,
+        "scoreValue": 10
+      },
+      "id": 94,
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hasTexture": true,
+        "texture": "coin"
+      },
+      "tag": {
+        "name": "Coin"
+      },
+      "transform": {
+        "position": [
+          44.0,
+          -2.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.800000011920929,
+          0.800000011920929
+        ]
+      }
+    },
+    {
+      "id": 95,
+      "rigidbody": {
+        "density": 0.0,
+        "friction": 0.30000001192092896,
+        "halfSize": [
+          3.0,
+          0.30000001192092896
+        ],
+        "type": 0
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "hasTexture": false,
+        "texture": ""
+      },
+      "tag": {
+        "name": "Platform"
+      },
+      "transform": {
+        "position": [
+          -39.0,
+          -10.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          6.0,
+          0.6000000238418579
+        ]
+      }
+    },
+    {
+      "collectible": {
+        "baseY": -7.0,
+        "bobAmount": 0.15000000596046448,
+        "bobSpeed": 3.0,
+        "scoreValue": 10
+      },
+      "id": 96,
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hasTexture": true,
+        "texture": "coin"
+      },
+      "tag": {
+        "name": "Coin"
+      },
+      "transform": {
+        "position": [
+          -41.0,
+          -7.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.800000011920929,
+          0.800000011920929
+        ]
+      }
+    },
+    {
+      "id": 97,
+      "rigidbody": {
+        "density": 0.0,
+        "friction": 0.30000001192092896,
+        "halfSize": [
+          3.0,
+          0.30000001192092896
+        ],
+        "type": 0
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "hasTexture": false,
+        "texture": ""
+      },
+      "tag": {
+        "name": "Platform"
+      },
+      "transform": {
+        "position": [
+          39.0,
+          -10.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          6.0,
+          0.6000000238418579
+        ]
+      }
+    },
+    {
+      "collectible": {
+        "baseY": -7.0,
+        "bobAmount": 0.15000000596046448,
+        "bobSpeed": 3.0,
+        "scoreValue": 10
+      },
+      "id": 98,
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hasTexture": true,
+        "texture": "coin"
+      },
+      "tag": {
+        "name": "Coin"
+      },
+      "transform": {
+        "position": [
+          41.0,
+          -7.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.800000011920929,
+          0.800000011920929
+        ]
+      }
+    }
+  ],
+  "version": 1
+}

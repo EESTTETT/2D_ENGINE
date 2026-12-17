@@ -48,7 +48,7 @@ namespace Engine {
                 auto& tc = scene.GetComponent<TransformComponent>(id);
                 tc.Position.y = cc.BaseY + std::sin(cc.Timer * cc.BobSpeed) * cc.BobAmount;
 
-                // Slow rotation for visual flair
+                // Rotate coin
                 tc.Rotation += 90.0f * dt;
             });
         }

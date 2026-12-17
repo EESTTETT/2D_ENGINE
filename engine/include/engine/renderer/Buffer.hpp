@@ -7,9 +7,7 @@
 
 namespace Engine {
 
-    // ═════════════════════════════════════════════════════════════════
-    //  ShaderDataType — describes a single vertex attribute's type
-    // ═════════════════════════════════════════════════════════════════
+    //  ShaderDataType - describes a single vertex attribute's type
     enum class ShaderDataType : uint8_t {
         None = 0,
         Float, Float2, Float3, Float4,
@@ -20,9 +18,7 @@ namespace Engine {
     uint32_t ShaderDataTypeSize(ShaderDataType type);
     uint32_t ShaderDataTypeComponentCount(ShaderDataType type);
 
-    // ═════════════════════════════════════════════════════════════════
-    //  BufferElement — one named attribute inside a layout
-    // ═════════════════════════════════════════════════════════════════
+    //  BufferElement - one named attribute inside a layout
     struct BufferElement {
         std::string    Name;
         ShaderDataType Type       = ShaderDataType::None;
@@ -34,9 +30,7 @@ namespace Engine {
         BufferElement(ShaderDataType type, const std::string& name, bool normalized = false);
     };
 
-    // ═════════════════════════════════════════════════════════════════
-    //  BufferLayout — ordered list of elements; computes stride/offset
-    // ═════════════════════════════════════════════════════════════════
+    //  BufferLayout - ordered list of elements; computes stride/offset
     class BufferLayout {
     public:
         BufferLayout() = default;
@@ -55,9 +49,7 @@ namespace Engine {
         uint32_t                   m_Stride = 0;
     };
 
-    // ═════════════════════════════════════════════════════════════════
     //  VertexBuffer (VBO)
-    // ═════════════════════════════════════════════════════════════════
     class VertexBuffer {
     public:
         VertexBuffer(const void* data, uint32_t size);
@@ -77,9 +69,7 @@ namespace Engine {
         BufferLayout m_Layout;
     };
 
-    // ═════════════════════════════════════════════════════════════════
     //  IndexBuffer (EBO)
-    // ═════════════════════════════════════════════════════════════════
     class IndexBuffer {
     public:
         IndexBuffer(const uint32_t* indices, uint32_t count);
@@ -98,9 +88,7 @@ namespace Engine {
         uint32_t m_Count      = 0;
     };
 
-    // ═════════════════════════════════════════════════════════════════
-    //  VertexArray (VAO) — ties VBOs + an optional EBO together
-    // ═════════════════════════════════════════════════════════════════
+    //  VertexArray (VAO) - ties VBOs + an optional EBO together
     class VertexArray {
     public:
         VertexArray();

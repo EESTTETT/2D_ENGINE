@@ -1,14 +1,36 @@
 #include "engine/ecs/SceneSerializer.hpp"
+#include "engine/ecs/GameSystems.hpp"
 #include "engine/core/Logger.hpp"
 
 #include <nlohmann/json.hpp>
 #include <fstream>
+#include <unordered_map>
 
 using json = nlohmann::json;
 
 namespace Engine {
 
-    // ── Helpers ─────────────────────────────────────────────────────
+    static std::unordered_map<std::string, Texture2D*> s_NameToTexture;
+    static std::unordered_map<const Texture2D*, std::string> s_TextureToName;
+
+    void SceneSerializer::RegisterTexture(const std::string& name, Texture2D* texture) {
+        if (!texture) return;
+        s_NameToTexture[name] = texture;
+        s_TextureToName[texture] = name;
+    }
+
+    Texture2D* SceneSerializer::GetTexture(const std::string& name) {
+        auto it = s_NameToTexture.find(name);
+        return it != s_NameToTexture.end() ? it->second : nullptr;
+    }
+
+    std::string SceneSerializer::GetTextureName(const Texture2D* texture) {
+        if (!texture) return "";
+        auto it = s_TextureToName.find(texture);
+        return it != s_TextureToName.end() ? it->second : "";
+    }
+
+    // Helpers
     static json Vec2ToJson(const glm::vec2& v) {
         return json::array({v.x, v.y});
     }
@@ -23,7 +45,7 @@ namespace Engine {
                 j[2].get<float>(), j[3].get<float>()};
     }
 
-    // ── Save ────────────────────────────────────────────────────────
+    // Save
     bool SceneSerializer::Save(const Scene& scene, const std::string& filepath) {
         json root;
         root["version"] = 1;
@@ -34,8 +56,10 @@ namespace Engine {
             entity["id"] = id;
 
             // Tag
+            std::string entityName = "Entity";
             if (scene.HasComponent<TagComponent>(id)) {
                 auto& tag = const_cast<Scene&>(scene).GetComponent<TagComponent>(id);
+                entityName = tag.Name;
                 entity["tag"] = {{"name", tag.Name}};
             }
 
@@ -52,11 +76,34 @@ namespace Engine {
             // Sprite
             if (scene.HasComponent<SpriteComponent>(id)) {
                 auto& sc = const_cast<Scene&>(scene).GetComponent<SpriteComponent>(id);
+                std::string texName = GetTextureName(sc.Texture);
+                if (texName.empty()) {
+                    if (entityName.find("Coin") != std::string::npos || scene.HasComponent<CollectibleComponent>(id))
+                        texName = "coin";
+                    else if (entityName.find("Crate") != std::string::npos)
+                        texName = "crate";
+                }
                 entity["sprite"] = {
                     {"color", Vec4ToJson(sc.Color)},
-                    {"hasTexture", sc.Texture != nullptr}
-                    // Note: texture path is not stored (would need a resource manager)
+                    {"texture", texName},
+                    {"hasTexture", sc.Texture != nullptr || !texName.empty()}
                 };
+            }
+
+            // Collectible
+            if (scene.HasComponent<CollectibleComponent>(id)) {
+                auto& cc = const_cast<Scene&>(scene).GetComponent<CollectibleComponent>(id);
+                entity["collectible"] = {
+                    {"scoreValue", cc.ScoreValue},
+                    {"bobSpeed",   cc.BobSpeed},
+                    {"bobAmount",  cc.BobAmount},
+                    {"baseY",      cc.BaseY}
+                };
+            }
+
+            // Script
+            if (entityName == "Player" || scene.HasComponent<NativeScriptComponent>(id)) {
+                entity["script"] = {{"type", "PlayerController"}};
             }
 
             // RigidBody
@@ -67,19 +114,6 @@ namespace Engine {
                     {"halfSize", Vec2ToJson(rb.HalfSize)},
                     {"density",  rb.Density},
                     {"friction", rb.Friction}
-                };
-            }
-
-            // Tilemap
-            if (scene.HasComponent<TilemapComponent>(id)) {
-                auto& tm = const_cast<Scene&>(scene).GetComponent<TilemapComponent>(id);
-                entity["tilemap"] = {
-                    {"width",     tm.MapWidth},
-                    {"height",    tm.MapHeight},
-                    {"tileSize",  tm.TileSize},
-                    {"cellPixel", Vec2ToJson(tm.CellPixelSize)},
-                    {"columns",   tm.TilesetColumns},
-                    {"tiles",     tm.Tiles}
                 };
             }
 
@@ -98,7 +132,7 @@ namespace Engine {
         return true;
     }
 
-    // ── Load ────────────────────────────────────────────────────────
+    // Load
     bool SceneSerializer::Load(Scene& scene, const std::string& filepath) {
         std::ifstream in(filepath);
         if (!in.is_open()) {
@@ -122,6 +156,8 @@ namespace Engine {
 
         // Load entities
         for (auto& jEntity : root["entities"]) {
+            if (jEntity.contains("tilemap") && !jEntity.contains("sprite")) continue;
+
             std::string name = "Entity";
             if (jEntity.contains("tag") && jEntity["tag"].contains("name"))
                 name = jEntity["tag"]["name"].get<std::string>();
@@ -142,7 +178,31 @@ namespace Engine {
                 auto& js = jEntity["sprite"];
                 SpriteComponent sc;
                 if (js.contains("color")) sc.Color = JsonToVec4(js["color"]);
+                std::string texName = "";
+                if (js.contains("texture")) texName = js["texture"].get<std::string>();
+                if (texName.empty()) {
+                    if (name.find("Coin") != std::string::npos) texName = "coin";
+                    else if (name.find("Crate") != std::string::npos) texName = "crate";
+                }
+                sc.Texture = GetTexture(texName);
                 entity.AddComponent<SpriteComponent>(sc);
+            }
+
+            // Collectible
+            if (jEntity.contains("collectible") || name.find("Coin") != std::string::npos) {
+                CollectibleComponent cc;
+                if (jEntity.contains("collectible")) {
+                    auto& jc = jEntity["collectible"];
+                    if (jc.contains("scoreValue")) cc.ScoreValue = jc["scoreValue"].get<int>();
+                    if (jc.contains("bobSpeed"))   cc.BobSpeed   = jc["bobSpeed"].get<float>();
+                    if (jc.contains("bobAmount"))  cc.BobAmount  = jc["bobAmount"].get<float>();
+                    if (jc.contains("baseY"))      cc.BaseY      = jc["baseY"].get<float>();
+                    if (jc.contains("timer"))      cc.Timer      = jc["timer"].get<float>();
+                }
+                if (entity.HasComponent<TransformComponent>() && cc.BaseY == 0.0f) {
+                    cc.BaseY = entity.GetComponent<TransformComponent>().Position.y;
+                }
+                entity.AddComponent<CollectibleComponent>(cc);
             }
 
             // RigidBody
@@ -155,19 +215,6 @@ namespace Engine {
                 if (jr.contains("friction")) rb.Friction = jr["friction"].get<float>();
                 rb.Initialized = false; // physics will re-create the body
                 entity.AddComponent<RigidBodyComponent>(rb);
-            }
-
-            // Tilemap
-            if (jEntity.contains("tilemap")) {
-                auto& jm = jEntity["tilemap"];
-                TilemapComponent tm;
-                if (jm.contains("width"))     tm.MapWidth        = jm["width"].get<int>();
-                if (jm.contains("height"))    tm.MapHeight       = jm["height"].get<int>();
-                if (jm.contains("tileSize"))  tm.TileSize        = jm["tileSize"].get<float>();
-                if (jm.contains("cellPixel")) tm.CellPixelSize   = JsonToVec2(jm["cellPixel"]);
-                if (jm.contains("columns"))   tm.TilesetColumns  = jm["columns"].get<int>();
-                if (jm.contains("tiles"))     tm.Tiles = jm["tiles"].get<std::vector<int>>();
-                entity.AddComponent<TilemapComponent>(tm);
             }
         }
 

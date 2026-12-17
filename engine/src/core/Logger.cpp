@@ -6,7 +6,7 @@
 
 namespace Engine {
 
-    // ─── ANSI colour codes ──────────────────────────────────────────
+    // ANSI colour codes
     static constexpr const char* ANSI_RESET  = "\033[0m";
     static constexpr const char* ANSI_YELLOW = "\033[33m";
     static constexpr const char* ANSI_RED    = "\033[31m";
@@ -14,13 +14,13 @@ namespace Engine {
 
     bool Logger::s_Initialised = false;
 
-    // ─── Init ───────────────────────────────────────────────────────
+    // Init
     void Logger::Init() {
         s_Initialised = true;
         std::printf("%s[LOG]%s Logger initialised.\n", ANSI_GREEN, ANSI_RESET);
     }
 
-    // ─── Public wrappers ────────────────────────────────────────────
+    // Public wrappers
     void Logger::Info(const char* fmt, ...) {
         std::va_list args;
         va_start(args, fmt);
@@ -42,7 +42,7 @@ namespace Engine {
         va_end(args);
     }
 
-    // ─── Core implementation ────────────────────────────────────────
+    // Core implementation
     void Logger::Log(Level level, const char* fmt, std::va_list args) {
         // Timestamp
         std::time_t now = std::time(nullptr);

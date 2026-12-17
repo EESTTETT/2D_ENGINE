@@ -24,7 +24,7 @@ namespace Engine {
         void Bind()   const;
         void Unbind() const;
 
-        // ── Uniform setters ─────────────────────────────────────────
+        // Uniform setters
         void SetInt  (const std::string& name, int value)              const;
         void SetFloat(const std::string& name, float value)            const;
         void SetVec2 (const std::string& name, const glm::vec2& v)    const;

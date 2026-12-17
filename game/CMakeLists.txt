@@ -1,4 +1,4 @@
-# ─── Game executable ─────────────────────────────────────────────────
+# Game executable
 add_executable(game
     src/main.cpp
 )

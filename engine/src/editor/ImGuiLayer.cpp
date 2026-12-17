@@ -11,7 +11,7 @@ namespace Engine {
 
     sf::Window* ImGuiLayer::s_Window = nullptr;
 
-    // ── Map SFML 3 key codes to ImGui keys ──────────────────────────
+    // Map SFML 3 key codes to ImGui keys
     static ImGuiKey SFMLKeyToImGui(sf::Keyboard::Key key) {
         using K = sf::Keyboard::Key;
         switch (key) {
@@ -32,10 +32,13 @@ namespace Engine {
             case K::Escape:    return ImGuiKey_Escape;
             case K::A:         return ImGuiKey_A;
             case K::C:         return ImGuiKey_C;
+            case K::F:         return ImGuiKey_F;
             case K::V:         return ImGuiKey_V;
             case K::X:         return ImGuiKey_X;
             case K::Y:         return ImGuiKey_Y;
             case K::Z:         return ImGuiKey_Z;
+            case K::LAlt:      return ImGuiKey_LeftAlt;
+            case K::RAlt:      return ImGuiKey_RightAlt;
             default:           return ImGuiKey_None;
         }
     }
@@ -46,19 +49,48 @@ namespace Engine {
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
         ImGuiIO& io = ImGui::GetIO();
-        io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+        io.IniFilename = nullptr; // Static fixed window layout, no ini persistence needed
 
         // Display size
         auto size = window.getSize();
         io.DisplaySize = ImVec2(static_cast<float>(size.x), static_cast<float>(size.y));
 
-        // Style
+        // Modern dark studio theme
         ImGui::StyleColorsDark();
         ImGuiStyle& style = ImGui::GetStyle();
-        style.WindowRounding   = 4.0f;
-        style.FrameRounding    = 2.0f;
-        style.GrabRounding     = 2.0f;
-        style.Colors[ImGuiCol_WindowBg] = ImVec4(0.12f, 0.12f, 0.14f, 1.0f);
+        style.WindowRounding    = 6.0f;
+        style.ChildRounding     = 4.0f;
+        style.FrameRounding     = 4.0f;
+        style.PopupRounding     = 5.0f;
+        style.ScrollbarRounding = 6.0f;
+        style.GrabRounding      = 3.0f;
+        style.WindowBorderSize  = 1.0f;
+        style.FrameBorderSize   = 0.0f;
+        style.WindowPadding     = ImVec2(10.0f, 8.0f);
+        style.FramePadding      = ImVec2(6.0f, 4.0f);
+        style.ItemSpacing       = ImVec2(8.0f, 6.0f);
+
+        ImVec4* c = style.Colors;
+        c[ImGuiCol_WindowBg]           = ImVec4(0.11f, 0.12f, 0.15f, 1.00f);
+        c[ImGuiCol_ChildBg]            = ImVec4(0.09f, 0.10f, 0.12f, 1.00f);
+        c[ImGuiCol_PopupBg]            = ImVec4(0.13f, 0.14f, 0.18f, 0.98f);
+        c[ImGuiCol_Border]             = ImVec4(0.22f, 0.24f, 0.30f, 0.85f);
+        c[ImGuiCol_TitleBg]            = ImVec4(0.08f, 0.09f, 0.12f, 1.00f);
+        c[ImGuiCol_TitleBgActive]      = ImVec4(0.14f, 0.18f, 0.26f, 1.00f);
+        c[ImGuiCol_MenuBarBg]          = ImVec4(0.09f, 0.10f, 0.13f, 1.00f);
+        c[ImGuiCol_FrameBg]            = ImVec4(0.17f, 0.19f, 0.24f, 1.00f);
+        c[ImGuiCol_FrameBgHovered]     = ImVec4(0.23f, 0.26f, 0.33f, 1.00f);
+        c[ImGuiCol_FrameBgActive]      = ImVec4(0.27f, 0.32f, 0.42f, 1.00f);
+        c[ImGuiCol_Button]             = ImVec4(0.20f, 0.25f, 0.34f, 1.00f);
+        c[ImGuiCol_ButtonHovered]      = ImVec4(0.27f, 0.35f, 0.48f, 1.00f);
+        c[ImGuiCol_ButtonActive]       = ImVec4(0.33f, 0.43f, 0.58f, 1.00f);
+        c[ImGuiCol_Header]             = ImVec4(0.20f, 0.26f, 0.36f, 0.85f);
+        c[ImGuiCol_HeaderHovered]      = ImVec4(0.26f, 0.35f, 0.48f, 0.95f);
+        c[ImGuiCol_HeaderActive]       = ImVec4(0.30f, 0.41f, 0.56f, 1.00f);
+        c[ImGuiCol_Separator]          = ImVec4(0.22f, 0.24f, 0.30f, 0.80f);
+        c[ImGuiCol_SliderGrab]         = ImVec4(0.35f, 0.58f, 0.85f, 1.00f);
+        c[ImGuiCol_SliderGrabActive]   = ImVec4(0.45f, 0.68f, 0.95f, 1.00f);
+        c[ImGuiCol_CheckMark]          = ImVec4(0.42f, 0.72f, 0.98f, 1.00f);
 
         // Init OpenGL3 renderer backend (we handle input ourselves)
         ImGui_ImplOpenGL3_Init("#version 330");
@@ -76,7 +108,7 @@ namespace Engine {
     void ImGuiLayer::ProcessEvent(const sf::Event& event) {
         ImGuiIO& io = ImGui::GetIO();
 
-        // ── Mouse button ────────────────────────────────────────────
+        // Mouse button
         if (const auto* mb = event.getIf<sf::Event::MouseButtonPressed>()) {
             int button = static_cast<int>(mb->button);
             if (button >= 0 && button < 5)
@@ -88,18 +120,18 @@ namespace Engine {
                 io.AddMouseButtonEvent(button, false);
         }
 
-        // ── Mouse scroll ────────────────────────────────────────────
+        // Mouse scroll
         if (const auto* ms = event.getIf<sf::Event::MouseWheelScrolled>()) {
             io.AddMouseWheelEvent(0.0f, ms->delta);
         }
 
-        // ── Mouse move ──────────────────────────────────────────────
+        // Mouse move
         if (const auto* mm = event.getIf<sf::Event::MouseMoved>()) {
             io.AddMousePosEvent(static_cast<float>(mm->position.x),
                                 static_cast<float>(mm->position.y));
         }
 
-        // ── Key pressed/released ────────────────────────────────────
+        // Key pressed/released
         if (const auto* kp = event.getIf<sf::Event::KeyPressed>()) {
             ImGuiKey imk = SFMLKeyToImGui(kp->code);
             if (imk != ImGuiKey_None) io.AddKeyEvent(imk, true);
@@ -114,7 +146,7 @@ namespace Engine {
             if (imk != ImGuiKey_None) io.AddKeyEvent(imk, false);
         }
 
-        // ── Text input ──────────────────────────────────────────────
+        // Text input
         if (const auto* ti = event.getIf<sf::Event::TextEntered>()) {
             if (ti->unicode > 0 && ti->unicode < 0x10000)
                 io.AddInputCharacter(ti->unicode);

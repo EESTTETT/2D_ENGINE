@@ -1,4 +1,4 @@
-# ─── Engine static library ───────────────────────────────────────────
+# Engine static library
 add_library(engine STATIC
     # GLAD
     ${CMAKE_SOURCE_DIR}/third_party/glad/src/gl.c
@@ -20,7 +20,6 @@ add_library(engine STATIC
     src/renderer/Shader.cpp
     src/renderer/Buffer.cpp
     src/renderer/Texture2D.cpp
-    src/renderer/SubTexture2D.cpp
     src/renderer/Camera2D.cpp
     src/renderer/Renderer2D.cpp
     src/renderer/Framebuffer.cpp

@@ -1,0 +1,884 @@
+{
+  "version": 1,
+  "entities": [
+    {
+      "id": 1,
+      "tag": {
+        "name": "Ground"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          -10.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          40.0,
+          2.0
+        ]
+      },
+      "sprite": {
+        "color": [
+          0.3,
+          0.65,
+          0.3,
+          1.0
+        ],
+        "texture": "",
+        "hasTexture": false
+      },
+      "rigidbody": {
+        "type": 0,
+        "halfSize": [
+          20.0,
+          1.0
+        ],
+        "density": 0.0,
+        "friction": 0.3
+      }
+    },
+    {
+      "id": 2,
+      "tag": {
+        "name": "Platform A"
+      },
+      "transform": {
+        "position": [
+          -5.0,
+          -4.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          8.0,
+          0.6
+        ]
+      },
+      "sprite": {
+        "color": [
+          0.5,
+          0.5,
+          0.55,
+          1.0
+        ],
+        "texture": "",
+        "hasTexture": false
+      },
+      "rigidbody": {
+        "type": 0,
+        "halfSize": [
+          4.0,
+          0.3
+        ],
+        "density": 0.0,
+        "friction": 0.3
+      }
+    },
+    {
+      "id": 3,
+      "tag": {
+        "name": "Platform B"
+      },
+      "transform": {
+        "position": [
+          6.0,
+          -1.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          6.0,
+          0.6
+        ]
+      },
+      "sprite": {
+        "color": [
+          0.5,
+          0.5,
+          0.55,
+          1.0
+        ],
+        "texture": "",
+        "hasTexture": false
+      },
+      "rigidbody": {
+        "type": 0,
+        "halfSize": [
+          3.0,
+          0.3
+        ],
+        "density": 0.0,
+        "friction": 0.3
+      }
+    },
+    {
+      "id": 4,
+      "tag": {
+        "name": "Platform C"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          3.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          10.0,
+          0.6
+        ]
+      },
+      "sprite": {
+        "color": [
+          0.5,
+          0.5,
+          0.55,
+          1.0
+        ],
+        "texture": "",
+        "hasTexture": false
+      },
+      "rigidbody": {
+        "type": 0,
+        "halfSize": [
+          5.0,
+          0.3
+        ],
+        "density": 0.0,
+        "friction": 0.3
+      }
+    },
+    {
+      "id": 5,
+      "tag": {
+        "name": "Player"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          6.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          1.0,
+          1.0
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          0.85,
+          0.1,
+          1.0
+        ],
+        "texture": "",
+        "hasTexture": false
+      },
+      "rigidbody": {
+        "type": 2,
+        "halfSize": [
+          0.5,
+          0.5
+        ],
+        "density": 1.0,
+        "friction": 0.5
+      },
+      "script": {
+        "type": "PlayerController"
+      }
+    },
+    {
+      "id": 6,
+      "tag": {
+        "name": "Crate C1"
+      },
+      "transform": {
+        "position": [
+          -3.6,
+          3.75
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.9,
+          0.9
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "crate",
+        "hasTexture": true
+      },
+      "rigidbody": {
+        "type": 2,
+        "halfSize": [
+          0.45,
+          0.45
+        ],
+        "density": 0.5,
+        "friction": 0.4
+      }
+    },
+    {
+      "id": 7,
+      "tag": {
+        "name": "Crate C2"
+      },
+      "transform": {
+        "position": [
+          -2.2,
+          3.75
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.9,
+          0.9
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "crate",
+        "hasTexture": true
+      },
+      "rigidbody": {
+        "type": 2,
+        "halfSize": [
+          0.45,
+          0.45
+        ],
+        "density": 0.5,
+        "friction": 0.4
+      }
+    },
+    {
+      "id": 8,
+      "tag": {
+        "name": "Crate C3"
+      },
+      "transform": {
+        "position": [
+          2.2,
+          3.75
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.9,
+          0.9
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "crate",
+        "hasTexture": true
+      },
+      "rigidbody": {
+        "type": 2,
+        "halfSize": [
+          0.45,
+          0.45
+        ],
+        "density": 0.5,
+        "friction": 0.4
+      }
+    },
+    {
+      "id": 9,
+      "tag": {
+        "name": "Crate C4"
+      },
+      "transform": {
+        "position": [
+          3.6,
+          3.75
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.9,
+          0.9
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "crate",
+        "hasTexture": true
+      },
+      "rigidbody": {
+        "type": 2,
+        "halfSize": [
+          0.45,
+          0.45
+        ],
+        "density": 0.5,
+        "friction": 0.4
+      }
+    },
+    {
+      "id": 10,
+      "tag": {
+        "name": "Crate A1"
+      },
+      "transform": {
+        "position": [
+          -7.5,
+          -3.25
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.9,
+          0.9
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "crate",
+        "hasTexture": true
+      },
+      "rigidbody": {
+        "type": 2,
+        "halfSize": [
+          0.45,
+          0.45
+        ],
+        "density": 0.5,
+        "friction": 0.4
+      }
+    },
+    {
+      "id": 11,
+      "tag": {
+        "name": "Crate A2"
+      },
+      "transform": {
+        "position": [
+          -6.0,
+          -3.25
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.9,
+          0.9
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "crate",
+        "hasTexture": true
+      },
+      "rigidbody": {
+        "type": 2,
+        "halfSize": [
+          0.45,
+          0.45
+        ],
+        "density": 0.5,
+        "friction": 0.4
+      }
+    },
+    {
+      "id": 12,
+      "tag": {
+        "name": "Crate B1"
+      },
+      "transform": {
+        "position": [
+          4.0,
+          -0.25
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.9,
+          0.9
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "crate",
+        "hasTexture": true
+      },
+      "rigidbody": {
+        "type": 2,
+        "halfSize": [
+          0.45,
+          0.45
+        ],
+        "density": 0.5,
+        "friction": 0.4
+      }
+    },
+    {
+      "id": 13,
+      "tag": {
+        "name": "Crate B2"
+      },
+      "transform": {
+        "position": [
+          5.4,
+          -0.25
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.9,
+          0.9
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "crate",
+        "hasTexture": true
+      },
+      "rigidbody": {
+        "type": 2,
+        "halfSize": [
+          0.45,
+          0.45
+        ],
+        "density": 0.5,
+        "friction": 0.4
+      }
+    },
+    {
+      "id": 14,
+      "tag": {
+        "name": "Coin 0"
+      },
+      "transform": {
+        "position": [
+          -4.0,
+          -2.8
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": -2.8,
+        "timer": 0.0
+      }
+    },
+    {
+      "id": 15,
+      "tag": {
+        "name": "Coin 1"
+      },
+      "transform": {
+        "position": [
+          -2.2,
+          -2.8
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": -2.8,
+        "timer": 0.5
+      }
+    },
+    {
+      "id": 16,
+      "tag": {
+        "name": "Coin 2"
+      },
+      "transform": {
+        "position": [
+          -0.5,
+          -2.8
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": -2.8,
+        "timer": 1.0
+      }
+    },
+    {
+      "id": 17,
+      "tag": {
+        "name": "Coin 3"
+      },
+      "transform": {
+        "position": [
+          7.0,
+          0.2
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": 0.2,
+        "timer": 1.5
+      }
+    },
+    {
+      "id": 18,
+      "tag": {
+        "name": "Coin 4"
+      },
+      "transform": {
+        "position": [
+          8.3,
+          0.2
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": 0.2,
+        "timer": 2.0
+      }
+    },
+    {
+      "id": 19,
+      "tag": {
+        "name": "Coin 5"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          4.3
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": 4.3,
+        "timer": 2.5
+      }
+    },
+    {
+      "id": 20,
+      "tag": {
+        "name": "Coin 6"
+      },
+      "transform": {
+        "position": [
+          -2.9,
+          5.2
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": 5.2,
+        "timer": 3.0
+      }
+    },
+    {
+      "id": 21,
+      "tag": {
+        "name": "Coin 7"
+      },
+      "transform": {
+        "position": [
+          2.9,
+          5.2
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": 5.2,
+        "timer": 3.5
+      }
+    },
+    {
+      "id": 22,
+      "tag": {
+        "name": "Coin 8"
+      },
+      "transform": {
+        "position": [
+          -8.0,
+          -8.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": -8.0,
+        "timer": 4.0
+      }
+    },
+    {
+      "id": 23,
+      "tag": {
+        "name": "Coin 9"
+      },
+      "transform": {
+        "position": [
+          8.0,
+          -8.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": -8.0,
+        "timer": 4.5
+      }
+    },
+    {
+      "id": 24,
+      "tag": {
+        "name": "Coin 10"
+      },
+      "transform": {
+        "position": [
+          -6.0,
+          7.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": 7.0,
+        "timer": 5.0
+      }
+    },
+    {
+      "id": 25,
+      "tag": {
+        "name": "Coin 11"
+      },
+      "transform": {
+        "position": [
+          6.0,
+          7.0
+        ],
+        "rotation": 0.0,
+        "scale": [
+          0.8,
+          0.8
+        ]
+      },
+      "sprite": {
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "texture": "coin",
+        "hasTexture": true
+      },
+      "collectible": {
+        "scoreValue": 10,
+        "bobSpeed": 3.0,
+        "bobAmount": 0.15,
+        "baseY": 7.0,
+        "timer": 5.5
+      }
+    }
+  ]
+}

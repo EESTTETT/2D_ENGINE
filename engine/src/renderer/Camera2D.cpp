@@ -7,12 +7,12 @@ namespace Engine {
     Camera2D::Camera2D(float left, float right, float bottom, float top)
         : m_Projection(glm::ortho(left, right, bottom, top, -1.0f, 1.0f))
     {
-        m_ViewProjection = m_Projection * m_View;
+        RecalculateViewMatrix();
     }
 
     void Camera2D::SetProjection(float left, float right, float bottom, float top) {
-        m_Projection     = glm::ortho(left, right, bottom, top, -1.0f, 1.0f);
-        m_ViewProjection = m_Projection * m_View;
+        m_Projection = glm::ortho(left, right, bottom, top, -1.0f, 1.0f);
+        RecalculateViewMatrix();
     }
 
     void Camera2D::SetPosition(const glm::vec3& pos) {

@@ -9,13 +9,18 @@ namespace Engine {
     ///
     /// Serialises every entity with its components:
     /// TagComponent, TransformComponent, SpriteComponent,
-    /// RigidBodyComponent, TilemapComponent.
+    /// RigidBodyComponent, CollectibleComponent.
     ///
-    /// Physics bodies are NOT serialised — they are re-created on load
+    /// Physics bodies are NOT serialised - they are re-created on load
     /// by Scene::OnUpdate when it encounters uninitialised RigidBodyComponents.
     class SceneSerializer {
     public:
         SceneSerializer() = delete;
+
+        /// Register named texture assets for serialization
+        static void RegisterTexture(const std::string& name, Texture2D* texture);
+        static Texture2D* GetTexture(const std::string& name);
+        static std::string GetTextureName(const Texture2D* texture);
 
         /// Save the entire scene to a JSON file.
         static bool Save(const Scene& scene, const std::string& filepath);

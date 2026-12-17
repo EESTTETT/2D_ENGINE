@@ -1,26 +1,25 @@
 #pragma once
 
-// ─── Core ───────────────────────────────────────────────────────────
+// Core
 #include "engine/core/Logger.hpp"
 #include "engine/core/Window.hpp"
 #include "engine/core/Input.hpp"
 
-// ─── Renderer ───────────────────────────────────────────────────────
+// Renderer
 #include "engine/renderer/Shader.hpp"
 #include "engine/renderer/Buffer.hpp"
 #include "engine/renderer/Texture2D.hpp"
-#include "engine/renderer/SubTexture2D.hpp"
 #include "engine/renderer/Camera2D.hpp"
 #include "engine/renderer/Renderer2D.hpp"
 #include "engine/renderer/Framebuffer.hpp"
 
-// ─── Audio ──────────────────────────────────────────────────────────
+// Audio
 #include "engine/audio/AudioManager.hpp"
 
-// ─── Physics ────────────────────────────────────────────────────────
+// Physics
 #include "engine/physics/PhysicsWorld.hpp"
 
-// ─── ECS ────────────────────────────────────────────────────────────
+// ECS
 #include "engine/ecs/Components.hpp"
 #include "engine/ecs/Entity.hpp"
 #include "engine/ecs/ScriptableEntity.hpp"

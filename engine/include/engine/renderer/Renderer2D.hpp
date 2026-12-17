@@ -4,7 +4,6 @@
 #include "engine/renderer/Shader.hpp"
 #include "engine/renderer/Buffer.hpp"
 #include "engine/renderer/Texture2D.hpp"
-#include "engine/renderer/SubTexture2D.hpp"
 
 #include <glm/glm.hpp>
 #include <memory>
@@ -34,7 +33,7 @@ namespace Engine {
         static void EndScene();
         static void Flush();
 
-        // ── Draw calls ──────────────────────────────────────────────
+        // Draw calls
         static void DrawQuad(const glm::vec2& position,
                              const glm::vec2& size,
                              const glm::vec4& color);
@@ -55,20 +54,7 @@ namespace Engine {
                                     const Texture2D& texture,
                                     const glm::vec4& tintColor = glm::vec4(1.0f));
 
-        /// Sprite-sheet quad (SubTexture2D).
-        static void DrawQuad(const glm::vec2& position,
-                             const glm::vec2& size,
-                             const SubTexture2D& subTexture,
-                             const glm::vec4& tintColor = glm::vec4(1.0f));
-
-        /// Rotated sprite-sheet quad.
-        static void DrawRotatedQuad(const glm::vec2& position,
-                                    const glm::vec2& size,
-                                    float angleDeg,
-                                    const SubTexture2D& subTexture,
-                                    const glm::vec4& tintColor = glm::vec4(1.0f));
-
-        // ── Stats ───────────────────────────────────────────────────
+        // Stats
         static RenderStats GetStats();
         static void ResetStats();
 
@@ -80,6 +66,7 @@ namespace Engine {
     private:
         static void StartBatch();
         static void NextBatch();
+        static float ResolveTextureSlot(const Texture2D& texture);
 
         struct QuadVertex {
             glm::vec2 Position;
@@ -90,7 +77,6 @@ namespace Engine {
 
         struct RendererData {
             std::unique_ptr<VertexArray>  QuadVAO;
-            std::unique_ptr<VertexBuffer> QuadVBO;  // dynamic
             std::unique_ptr<Shader>       BatchShader;
             std::unique_ptr<Texture2D>    WhiteTexture;
 
