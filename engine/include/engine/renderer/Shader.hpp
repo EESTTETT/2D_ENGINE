@@ -7,9 +7,9 @@
 
 namespace Engine {
 
-    /// @brief Compiles & links a GLSL shader program from files on disk.
+    /// @brief Компилирует и линкует шейдерную программу GLSL из файлов на диске.
     ///
-    /// Usage:
+    /// Использование:
     ///   Shader shader("assets/shaders/sprite.vert", "assets/shaders/sprite.frag");
     ///   shader.Bind();
     ///   shader.SetMat4("u_ViewProjection", camera.GetVP());
@@ -24,7 +24,7 @@ namespace Engine {
         void Bind()   const;
         void Unbind() const;
 
-        // Uniform setters
+        // Установка uniform-переменных
         void SetInt  (const std::string& name, int value)              const;
         void SetFloat(const std::string& name, float value)            const;
         void SetVec2 (const std::string& name, const glm::vec2& v)    const;

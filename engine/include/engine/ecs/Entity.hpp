@@ -4,14 +4,14 @@
 
 namespace Engine {
 
-    class Scene;  // forward declaration
+    class Scene;  // предварительное объявление
 
-    /// @brief Lightweight handle to an entity in a Scene.
+    /// @brief Лёгкий хэндл сущности внутри Scene.
     ///
-    /// An Entity is just an integer ID paired with a pointer to its owning
-    /// Scene.  All component access goes through the Scene.
+    /// Entity — это просто целочисленный ID и указатель на владеющую
+    /// сцену Scene. Весь доступ к компонентам идёт через Scene.
     ///
-    /// Usage:
+    /// Использование:
     ///   Entity player = scene.CreateEntity("Player");
     ///   player.AddComponent<TransformComponent>(glm::vec2{0,5}, 0.0f, glm::vec2{1});
     ///   player.AddComponent<SpriteComponent>(glm::vec4{1,0.85,0.1,1});
@@ -23,19 +23,19 @@ namespace Engine {
         uint32_t GetID()    const { return m_ID; }
         Scene*   GetScene() const { return m_Scene; }
 
-        /// Add a component (constructed in-place).
+        /// Добавить компонент (создаётся на месте).
         template <typename T, typename... Args>
         T& AddComponent(Args&&... args);
 
-        /// Get a mutable reference to a component.
+        /// Получить изменяемую ссылку на компонент.
         template <typename T>
         T& GetComponent();
 
-        /// Check whether this entity has a given component type.
+        /// Проверить, есть ли у сущности компонент данного типа.
         template <typename T>
         bool HasComponent() const;
 
-        /// Remove a component.
+        /// Удалить компонент.
         template <typename T>
         void RemoveComponent();
 

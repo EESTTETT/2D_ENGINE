@@ -1,11 +1,11 @@
 #pragma once
 
-// Core
+// Ядро
 #include "engine/core/Logger.hpp"
 #include "engine/core/Window.hpp"
 #include "engine/core/Input.hpp"
 
-// Renderer
+// Рендерер
 #include "engine/renderer/Shader.hpp"
 #include "engine/renderer/Buffer.hpp"
 #include "engine/renderer/Texture2D.hpp"
@@ -13,13 +13,13 @@
 #include "engine/renderer/Renderer2D.hpp"
 #include "engine/renderer/Framebuffer.hpp"
 
-// Audio
+// Аудио
 #include "engine/audio/AudioManager.hpp"
 
-// Physics
+// Физика
 #include "engine/physics/PhysicsWorld.hpp"
 
-// ECS
+// ECS (Entity-Component-System)
 #include "engine/ecs/Components.hpp"
 #include "engine/ecs/Entity.hpp"
 #include "engine/ecs/ScriptableEntity.hpp"

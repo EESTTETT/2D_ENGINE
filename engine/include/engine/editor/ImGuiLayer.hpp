@@ -4,10 +4,10 @@
 
 namespace Engine {
 
-    /// @brief Initialises Dear ImGui with an SFML 3 window + OpenGL 3.3 backend.
+    /// @brief Инициализирует Dear ImGui с окном SFML 3 и бэкендом OpenGL 3.3.
     ///
-    /// Call Init() once at startup, ProcessEvent() for each SFML event,
-    /// Begin()/End() around your ImGui drawing code, and Shutdown() at exit.
+    /// Вызовите Init() один раз при старте, ProcessEvent() для каждого события SFML,
+    /// Begin()/End() вокруг отрисовки интерфейса ImGui и Shutdown() при выходе.
     class ImGuiLayer {
     public:
         ImGuiLayer() = delete;
@@ -15,19 +15,19 @@ namespace Engine {
         static void Init(sf::Window& window);
         static void Shutdown();
 
-        /// Forward an SFML event to ImGui (keyboard, mouse, etc.).
+        /// Передать событие SFML в ImGui (клавиатура, мышь и т. д.).
         static void ProcessEvent(const sf::Event& event);
 
-        /// Start a new ImGui frame.
+        /// Начать новый кадр ImGui.
         static void Begin();
 
-        /// Render ImGui draw data.
+        /// Отрисовать собранные данные ImGui.
         static void End();
 
-        /// True if ImGui wants to capture keyboard input (e.g. text field focused).
+        /// Возвращает true, если ImGui перехватывает ввод клавиатуры (например, фокус в текстовом поле).
         static bool WantCaptureKeyboard();
 
-        /// True if ImGui wants to capture mouse input (e.g. hovering over ImGui window).
+        /// Возвращает true, если ImGui перехватывает ввод мыши (например, курсор над окном ImGui).
         static bool WantCaptureMouse();
 
     private:

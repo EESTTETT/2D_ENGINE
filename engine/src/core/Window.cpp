@@ -14,7 +14,7 @@ namespace Engine {
         LOG_INFO("Creating window: \"%s\" (%u x %u)",
                  m_Data.Title.c_str(), m_Data.Width, m_Data.Height);
 
-        // OpenGL context settings (3.3 Core Profile)
+        // Настройки контекста OpenGL (3.3 Core Profile)
         sf::ContextSettings settings;
         settings.depthBits         = 24;
         settings.stencilBits       = 8;
@@ -23,8 +23,8 @@ namespace Engine {
         settings.minorVersion      = 3;
         settings.attributeFlags    = sf::ContextSettings::Core;
 
-        // Create the SFML 3 window
-        // SFML 3: VideoMode takes sf::Vector2u, constructor adds State param
+        // Создание окна SFML 3
+        // В SFML 3: VideoMode принимает sf::Vector2u, конструктор добавляет параметр State
         m_Window = std::make_unique<sf::Window>(
             sf::VideoMode({m_Data.Width, m_Data.Height}),
             m_Data.Title,
@@ -36,8 +36,8 @@ namespace Engine {
         m_Window->setVerticalSyncEnabled(true);
         m_Window->requestFocus();
 
-        // Load OpenGL functions via GLAD 2
-        // GLAD 2 uses gladLoadGL(GLADloadfunc) instead of gladLoadGLLoader
+        // Загрузка функций OpenGL через GLAD 2
+        // В GLAD 2 используется gladLoadGL(GLADloadfunc) вместо gladLoadGLLoader
         if (!gladLoadGL(reinterpret_cast<GLADloadfunc>(sf::Context::getFunction))) {
             LOG_ERROR("Failed to initialise GLAD!");
             return;

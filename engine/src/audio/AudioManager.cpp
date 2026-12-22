@@ -21,7 +21,7 @@ namespace Engine {
             return;
         }
 
-        // Remove finished sounds safely (std::list never invalidates playing sf::Sound addresses)
+        // Безопасно удаляем завершившиеся звуки (std::list не инвалидирует адреса играющих sf::Sound)
         m_ActiveSounds.remove_if([](const sf::Sound& s) {
             return s.getStatus() == sf::Sound::Status::Stopped;
         });

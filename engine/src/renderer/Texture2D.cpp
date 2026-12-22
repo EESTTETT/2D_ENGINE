@@ -3,13 +3,13 @@
 
 #include <glad/gl.h>
 
-// stb_image - implementation compiled here (only once across the project)
+// stb_image — реализация компилируется здесь (только один раз на весь проект)
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb/stb_image.h>
 
 namespace Engine {
 
-    // Load from image file
+    // Загрузка текстуры из файла изображения
     Texture2D::Texture2D(const std::string& path)
         : m_FilePath(path)
     {
@@ -48,7 +48,7 @@ namespace Engine {
         LOG_INFO("Texture2D loaded: \"%s\" (%dx%d, %d ch)", path.c_str(), m_Width, m_Height, m_Channels);
     }
 
-    // Create from raw RGBA data
+    // Создание текстуры из сырых данных RGBA
     Texture2D::Texture2D(uint32_t width, uint32_t height, const void* data)
         : m_Width(static_cast<int>(width))
         , m_Height(static_cast<int>(height))

@@ -4,19 +4,19 @@
 
 namespace Engine {
 
-    /// @brief 2D orthographic camera for top-down / side-scroll views.
+    /// @brief 2D ортографическая камера для видов сверху и сбоку.
     ///
-    /// Maintains View and Projection matrices; the combined VP matrix is
-    /// passed to shaders as `u_ViewProjection`.
+    /// Хранит матрицы вида (View) и проекции (Projection); итоговая матрица VP
+    /// передаётся в шейдеры как `u_ViewProjection`.
     class Camera2D {
     public:
-        /// Construct with an orthographic frustum (in world units).
+        /// Создать камеру с ортографической областью видимости (в мировых единицах).
         Camera2D(float left, float right, float bottom, float top);
 
-        /// Update the projection (e.g. on window resize).
+        /// Обновить проекцию (например, при изменении размера окна).
         void SetProjection(float left, float right, float bottom, float top);
 
-        // Transform
+        // Трансформация
         const glm::vec3& GetPosition() const { return m_Position; }
         void  SetPosition(const glm::vec3& pos);
 
@@ -26,7 +26,7 @@ namespace Engine {
         float GetZoom() const { return m_Zoom; }
         void  SetZoom(float zoom);
 
-        // Matrices
+        // Матрицы
         const glm::mat4& GetProjectionMatrix()     const { return m_Projection; }
         const glm::mat4& GetViewMatrix()           const { return m_View;       }
         const glm::mat4& GetViewProjectionMatrix()  const { return m_ViewProjection; }
@@ -39,7 +39,7 @@ namespace Engine {
         glm::mat4 m_ViewProjection{1.0f};
 
         glm::vec3 m_Position = {0.0f, 0.0f, 0.0f};
-        float     m_Rotation = 0.0f;   // degrees
+        float     m_Rotation = 0.0f;   // градусы
         float     m_Zoom     = 1.0f;
     };
 

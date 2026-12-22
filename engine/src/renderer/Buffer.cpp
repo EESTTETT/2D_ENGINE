@@ -5,7 +5,7 @@
 
 namespace Engine {
 
-    //  ShaderDataType helpers
+    // Вспомогательные функции для ShaderDataType
     uint32_t ShaderDataTypeSize(ShaderDataType type) {
         switch (type) {
             case ShaderDataType::Float:  return 4;
@@ -36,12 +36,12 @@ namespace Engine {
         }
     }
 
-    //  BufferElement
+    // Элемент разметки буфера (BufferElement)
     BufferElement::BufferElement(ShaderDataType type, const std::string& name, bool normalized)
         : Name(name), Type(type), Size(ShaderDataTypeSize(type)), Offset(0), Normalized(normalized)
     {}
 
-    //  BufferLayout
+    // Разметка буфера (BufferLayout)
     BufferLayout::BufferLayout(std::initializer_list<BufferElement> elements)
         : m_Elements(elements)
     {
@@ -58,7 +58,7 @@ namespace Engine {
         m_Stride = offset;
     }
 
-    //  VertexBuffer (VBO)
+    // Вершинный буфер (VBO)
     VertexBuffer::VertexBuffer(const void* data, uint32_t size) {
         glGenBuffers(1, &m_RendererID);
         glBindBuffer(GL_ARRAY_BUFFER, m_RendererID);
@@ -72,7 +72,7 @@ namespace Engine {
     void VertexBuffer::Bind()   const { glBindBuffer(GL_ARRAY_BUFFER, m_RendererID); }
     void VertexBuffer::Unbind() const { glBindBuffer(GL_ARRAY_BUFFER, 0); }
 
-    //  IndexBuffer (EBO)
+    // Индексный буфер (EBO)
     IndexBuffer::IndexBuffer(const uint32_t* indices, uint32_t count)
         : m_Count(count)
     {
@@ -88,7 +88,7 @@ namespace Engine {
     void IndexBuffer::Bind()   const { glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_RendererID); }
     void IndexBuffer::Unbind() const { glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); }
 
-    //  VertexArray (VAO)
+    // Массив вершин (VAO)
     VertexArray::VertexArray() {
         glGenVertexArrays(1, &m_RendererID);
     }

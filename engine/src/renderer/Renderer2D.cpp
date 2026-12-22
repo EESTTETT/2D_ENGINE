@@ -14,7 +14,7 @@ namespace Engine {
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-        // Pre-generate all indices (0,1,2, 2,3,0, 4,5,6, ...)
+        // Предварительно генерируем все индексы (0,1,2, 2,3,0, 4,5,6, ...)
         auto indices = std::make_unique<uint32_t[]>(MaxIndices);
         uint32_t offset = 0;
         for (uint32_t i = 0; i < MaxIndices; i += 6) {
@@ -27,7 +27,7 @@ namespace Engine {
             offset += 4;
         }
 
-        // VAO + dynamic VBO + static EBO
+        // VAO + динамический VBO + статический EBO
         s_Data.QuadVAO = std::make_unique<VertexArray>();
 
         auto vbo = std::make_shared<VertexBuffer>(nullptr, MaxVertices * sizeof(QuadVertex));
@@ -42,10 +42,10 @@ namespace Engine {
         auto ebo = std::make_shared<IndexBuffer>(indices.get(), MaxIndices);
         s_Data.QuadVAO->SetIndexBuffer(ebo);
 
-        // CPU-side vertex buffer
+        // Буфер вершин на стороне CPU
         s_Data.QuadVertexBufferBase = new QuadVertex[MaxVertices];
 
-        // Batch shader
+        // Шейдер пакетного рендеринга (батчинг)
         s_Data.BatchShader = std::make_unique<Shader>(
             "assets/shaders/batch.vert",
             "assets/shaders/batch.frag"
@@ -57,7 +57,7 @@ namespace Engine {
         glUniform1iv(glGetUniformLocation(s_Data.BatchShader->GetID(), "u_Textures"),
                      MaxTextureSlots, samplers);
 
-        // 1x1 white texture (slot 0)
+        // Белая текстура 1x1 (слот 0)
         uint32_t whitePixel = 0xFFFFFFFF;
         s_Data.WhiteTexture = std::make_unique<Texture2D>(1, 1, &whitePixel);
         s_Data.TextureSlots[0] = s_Data.WhiteTexture.get();
@@ -83,7 +83,7 @@ namespace Engine {
     void Renderer2D::StartBatch() {
         s_Data.QuadIndexCount       = 0;
         s_Data.QuadVertexBufferPtr  = s_Data.QuadVertexBufferBase;
-        s_Data.TextureSlotIndex     = 1; // slot 0 is always white
+        s_Data.TextureSlotIndex     = 1; // слот 0 всегда занят белой текстурой
     }
 
     void Renderer2D::EndScene() {
@@ -92,19 +92,19 @@ namespace Engine {
 
     void Renderer2D::Flush() {
         if (s_Data.QuadIndexCount == 0)
-            return; // nothing to draw
+            return; // нечего рисовать
 
         uint32_t dataSize = static_cast<uint32_t>(
             reinterpret_cast<uint8_t*>(s_Data.QuadVertexBufferPtr) -
             reinterpret_cast<uint8_t*>(s_Data.QuadVertexBufferBase)
         );
 
-        // Upload vertex data
+        // Загрузка данных вершин на GPU
         auto& vbos = s_Data.QuadVAO->GetVertexBuffers();
         vbos[0]->Bind();
         glBufferSubData(GL_ARRAY_BUFFER, 0, dataSize, s_Data.QuadVertexBufferBase);
 
-        // Bind all active texture slots, and fill remainder with white texture for macOS GL driver
+        // Привязываем все активные текстурные слоты, а остальные заполняем белой текстурой (требование драйвера OpenGL на macOS)
         for (uint32_t i = 0; i < s_Data.TextureSlotIndex; ++i) {
             s_Data.TextureSlots[i]->Bind(i);
         }
@@ -112,7 +112,7 @@ namespace Engine {
             s_Data.WhiteTexture->Bind(i);
         }
 
-        // Draw
+        // Отрисовка батча
         s_Data.QuadVAO->Bind();
         glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(s_Data.QuadIndexCount),
                        GL_UNSIGNED_INT, nullptr);
@@ -137,7 +137,7 @@ namespace Engine {
         return texIndex;
     }
 
-    // Internal: add 4 vertices for a quad
+    // Внутренняя функция: добавляет 4 вершины для прямоугольника (квада)
     template <typename T>
     static void AddQuadVertices(T& data,
                                 const glm::vec2& position,

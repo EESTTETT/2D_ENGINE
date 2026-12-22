@@ -4,13 +4,13 @@
 
 namespace Engine {
 
-    /// @brief Base class for entity behaviour scripts (native C++).
+    /// @brief Базовый класс для скриптов поведения сущностей (нативный C++).
     ///
-    /// Subclass this and override the virtual methods to add custom
-    /// logic to an entity.  The Entity handle provides access to
-    /// all components via GetComponent<T>().
+    /// Унаследуйтесь от него и переопределите виртуальные методы для добавления
+    /// собственной логики. Хэндл Entity даёт доступ ко всем компонентам
+    /// через GetComponent<T>().
     ///
-    /// Example:
+    /// Пример:
     ///   class PlayerController : public ScriptableEntity {
     ///       void OnUpdate(float dt) override {
     ///           auto& tc = GetComponent<TransformComponent>();
@@ -21,16 +21,16 @@ namespace Engine {
     public:
         virtual ~ScriptableEntity() = default;
 
-        /// Called once when the script is first attached and initialised.
+        /// Вызывается один раз при первом прикреплении и инициализации скрипта.
         virtual void OnCreate() {}
 
-        /// Called every frame with the delta time.
+        /// Вызывается каждый кадр с шагом времени dt.
         virtual void OnUpdate(float dt) {}
 
-        /// Called when the entity is destroyed.
+        /// Вызывается при уничтожении сущности.
         virtual void OnDestroy() {}
 
-        /// Access a component on the entity this script is attached to.
+        /// Доступ к компоненту сущности, к которой привязан этот скрипт.
         template <typename T>
         T& GetComponent() { return m_Entity.GetComponent<T>(); }
 
@@ -41,21 +41,21 @@ namespace Engine {
 
     private:
         Entity m_Entity;
-        friend class Scene;  // Scene sets m_Entity
+        friend class Scene;  // Scene устанавливает m_Entity
     };
 
-    /// @brief Component that attaches a native C++ script to an entity.
+    /// @brief Компонент, прикрепляющий нативный C++-скрипт к сущности.
     ///
-    /// Usage:
+    /// Использование:
     ///   entity.AddComponent<NativeScriptComponent>().Bind<PlayerController>();
     struct NativeScriptComponent {
         ScriptableEntity* Instance = nullptr;
 
-        // Function pointers for creating/destroying the script instance
+        // Указатели на функции создания и уничтожения экземпляра скрипта
         ScriptableEntity* (*CreateFunc)()  = nullptr;
         void (*DestroyFunc)(NativeScriptComponent*) = nullptr;
 
-        /// Bind a script class to this component.
+        /// Привязать класс скрипта к этому компоненту.
         template <typename T>
         void Bind() {
             CreateFunc = []() -> ScriptableEntity* { return new T(); };

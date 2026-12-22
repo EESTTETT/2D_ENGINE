@@ -7,19 +7,19 @@
 
 namespace Engine {
 
-    /// @brief Rigid body type (mirrors Box2D b2BodyType).
+    /// @brief Тип твёрдого тела (соответствует Box2D b2BodyType).
     enum class BodyType {
         Static    = b2_staticBody,
         Kinematic = b2_kinematicBody,
         Dynamic   = b2_dynamicBody
     };
 
-    /// @brief C++ wrapper around Box2D v3's C-style physics world.
+    /// @brief C++-обёртка над C-интерфейсом физического мира Box2D v3.
     ///
-    /// Manages the b2WorldId lifetime and provides helper methods to
-    /// create bodies and step the simulation.
+    /// Управляет временем жизни b2WorldId и предоставляет удобные методы
+    /// для создания тел и шага симуляции.
     ///
-    /// Usage:
+    /// Использование:
     ///   PhysicsWorld world({0.0f, -9.81f});
     ///   auto ground = world.CreateBody(BodyType::Static, {0,-5}, {20,1});
     ///   auto player = world.CreateBody(BodyType::Dynamic, {0, 5}, {1,1});
@@ -27,21 +27,21 @@ namespace Engine {
     ///   glm::vec2 pos = world.GetPosition(player);
     class PhysicsWorld {
     public:
-        /// Create a world with the given gravity (e.g. {0, -9.81}).
+        /// Создать физический мир с заданной гравитацией (например, {0, -9.81}).
         explicit PhysicsWorld(const glm::vec2& gravity = {0.0f, -9.81f});
         ~PhysicsWorld();
 
         PhysicsWorld(const PhysicsWorld&) = delete;
         PhysicsWorld& operator=(const PhysicsWorld&) = delete;
 
-        /// Step the simulation forward by `dt` seconds.
+        /// Выполнить шаг физической симуляции на `dt` секунд.
         void Step(float dt, int subSteps = 4);
 
-        // Body creation
-        /// Create a box-shaped body at the given position.
-        /// @param halfSize  Half-extents of the box (width/2, height/2).
-        /// @param density   Mass density (only matters for dynamic bodies).
-        /// @param friction  Surface friction coefficient.
+        // Создание тел
+        /// Создать прямоугольное тело в заданной позиции.
+        /// @param halfSize  Половинные размеры прямоугольника (width/2, height/2).
+        /// @param density   Плотность массы (имеет значение только для динамических тел).
+        /// @param friction  Коэффициент трения поверхности.
         b2BodyId CreateBody(BodyType type,
                             const glm::vec2& position,
                             const glm::vec2& halfSize,
@@ -50,11 +50,11 @@ namespace Engine {
                             float angleRad      = 0.0f,
                             bool  fixedRotation = false);
 
-        // Queries
+        // Запросы состояния
         glm::vec2 GetPosition(b2BodyId body) const;
-        float     GetRotation(b2BodyId body) const;  // radians
+        float     GetRotation(b2BodyId body) const;  // радианы
 
-        // Body manipulation
+        // Управление телом
         void SetLinearVelocity(b2BodyId body, const glm::vec2& vel);
         glm::vec2 GetLinearVelocity(b2BodyId body) const;
         void ApplyImpulse(b2BodyId body, const glm::vec2& impulse);

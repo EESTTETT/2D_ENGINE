@@ -11,17 +11,17 @@
 
 namespace Engine {
 
-    /// @brief Statistics for the current frame's rendering.
+    /// @brief Статистика рендеринга за текущий кадр.
     struct RenderStats {
         uint32_t DrawCalls = 0;
         uint32_t QuadCount = 0;
     };
 
-    /// @brief High-performance batched 2D renderer.
+    /// @brief Высокопроизводительный пакетный (batch) 2D-рендерер.
     ///
-    /// Accumulates quads into a CPU-side buffer and flushes them in
-    /// a single draw call per texture-group.  Supports up to 16
-    /// texture slots per batch and up to MaxQuads quads per flush.
+    /// Накапливает прямоугольники (квады) в буфере на CPU и отправляет их на GPU
+    /// за один вызов отрисовки (draw call). Поддерживает до 16 слотов текстур
+    /// и до MaxQuads прямоугольников за один сброс батча.
     class Renderer2D {
     public:
         Renderer2D() = delete;
@@ -33,7 +33,7 @@ namespace Engine {
         static void EndScene();
         static void Flush();
 
-        // Draw calls
+        // Методы отрисовки
         static void DrawQuad(const glm::vec2& position,
                              const glm::vec2& size,
                              const glm::vec4& color);
@@ -54,7 +54,7 @@ namespace Engine {
                                     const Texture2D& texture,
                                     const glm::vec4& tintColor = glm::vec4(1.0f));
 
-        // Stats
+        // Статистика
         static RenderStats GetStats();
         static void ResetStats();
 
@@ -80,12 +80,12 @@ namespace Engine {
             std::unique_ptr<Shader>       BatchShader;
             std::unique_ptr<Texture2D>    WhiteTexture;
 
-            QuadVertex* QuadVertexBufferBase = nullptr;  // heap-allocated CPU buffer
-            QuadVertex* QuadVertexBufferPtr  = nullptr;  // current write position
+            QuadVertex* QuadVertexBufferBase = nullptr;  // буфер вершин в куче на CPU
+            QuadVertex* QuadVertexBufferPtr  = nullptr;  // текущая позиция записи
             uint32_t    QuadIndexCount       = 0;
 
             std::array<const Texture2D*, MaxTextureSlots> TextureSlots{};
-            uint32_t TextureSlotIndex = 1; // 0 = white texture
+            uint32_t TextureSlotIndex = 1; // 0 — белая текстура 1x1
 
             RenderStats Stats;
         };

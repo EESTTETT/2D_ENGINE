@@ -10,17 +10,17 @@
 
 namespace Engine {
 
-    /// @brief Marks an entity as a collectible item (coin, gem, etc.).
+    /// @brief Помечает сущность как собираемый предмет (монета, кристалл и т. д.).
     struct CollectibleComponent {
         int   ScoreValue = 10;
-        float BobSpeed   = 3.0f;    // vertical oscillation speed
-        float BobAmount  = 0.15f;   // vertical oscillation amplitude
+        float BobSpeed   = 3.0f;    // скорость вертикального покачивания
+        float BobAmount  = 0.15f;   // амплитуда вертикального покачивания
         float Timer      = 0.0f;
-        float BaseY      = 0.0f;    // original Y position
+        float BaseY      = 0.0f;    // исходная координата Y
         bool  Collected  = false;
     };
 
-    /// @brief Tracks game state: score, coins, win/lose.
+    /// @brief Отслеживает состояние игры: счёт, монеты, победа/поражение.
     struct GameState {
         int   Score       = 0;
         int   TotalCoins  = 0;
@@ -35,10 +35,10 @@ namespace Engine {
         }
     };
 
-    /// @brief Game systems: coin bobbing animation, collection detection, score.
+    /// @brief Игровые системы: анимация монет, проверка подбора, подсчёт очков.
     class GameSystems {
     public:
-        /// Animate collectibles (bobbing up/down).
+        /// Анимация собираемых предметов (покачивание вверх/вниз и вращение).
         static void UpdateCollectibles(Scene& scene, float dt) {
             scene.Each<CollectibleComponent>([&](uint32_t id, CollectibleComponent& cc) {
                 if (cc.Collected) return;
@@ -48,12 +48,12 @@ namespace Engine {
                 auto& tc = scene.GetComponent<TransformComponent>(id);
                 tc.Position.y = cc.BaseY + std::sin(cc.Timer * cc.BobSpeed) * cc.BobAmount;
 
-                // Rotate coin
+                // Вращение монеты
                 tc.Rotation += 90.0f * dt;
             });
         }
 
-        /// Check if player is close enough to collect coins.
+        /// Проверить, достаточно ли близко игрок для подбора монет.
         static void CheckCollection(Scene& scene, uint32_t playerId,
                                      GameState& state, AudioManager* audio = nullptr) {
             if (!scene.HasComponent<TransformComponent>(playerId)) return;
@@ -70,15 +70,15 @@ namespace Engine {
                     state.Score += cc.ScoreValue;
                     state.Collected++;
 
-                    // Hide the coin
+                    // Скрыть монету
                     if (scene.HasComponent<SpriteComponent>(id)) {
                         scene.GetComponent<SpriteComponent>(id).Color.a = 0.0f;
                     }
 
-                    // Play sound
+                    // Воспроизвести звук подбора
                     if (audio) audio->PlaySound("collect");
 
-                    // Check win
+                    // Проверить условие победы
                     if (state.Collected >= state.TotalCoins) {
                         state.Won = true;
                         state.GameOver = true;
@@ -87,7 +87,7 @@ namespace Engine {
             });
         }
 
-        /// Count total collectibles in the scene.
+        /// Подсчитать общее количество несобранных предметов на сцене.
         static int CountCollectibles(Scene& scene) {
             int count = 0;
             scene.Each<CollectibleComponent>([&](uint32_t, CollectibleComponent& cc) {

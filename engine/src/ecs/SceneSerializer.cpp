@@ -30,7 +30,7 @@ namespace Engine {
         return it != s_TextureToName.end() ? it->second : "";
     }
 
-    // Helpers
+    // Вспомогательные функции конвертации векторов в JSON и обратно
     static json Vec2ToJson(const glm::vec2& v) {
         return json::array({v.x, v.y});
     }
@@ -45,7 +45,7 @@ namespace Engine {
                 j[2].get<float>(), j[3].get<float>()};
     }
 
-    // Save
+    // Сохранение сцены
     bool SceneSerializer::Save(const Scene& scene, const std::string& filepath) {
         json root;
         root["version"] = 1;
@@ -55,7 +55,7 @@ namespace Engine {
             json entity;
             entity["id"] = id;
 
-            // Tag
+            // Тег (имя)
             std::string entityName = "Entity";
             if (scene.HasComponent<TagComponent>(id)) {
                 auto& tag = const_cast<Scene&>(scene).GetComponent<TagComponent>(id);
@@ -63,7 +63,7 @@ namespace Engine {
                 entity["tag"] = {{"name", tag.Name}};
             }
 
-            // Transform
+            // Трансформация
             if (scene.HasComponent<TransformComponent>(id)) {
                 auto& tc = const_cast<Scene&>(scene).GetComponent<TransformComponent>(id);
                 entity["transform"] = {
@@ -73,7 +73,7 @@ namespace Engine {
                 };
             }
 
-            // Sprite
+            // Спрайт
             if (scene.HasComponent<SpriteComponent>(id)) {
                 auto& sc = const_cast<Scene&>(scene).GetComponent<SpriteComponent>(id);
                 std::string texName = GetTextureName(sc.Texture);
@@ -90,7 +90,7 @@ namespace Engine {
                 };
             }
 
-            // Collectible
+            // Собираемый предмет
             if (scene.HasComponent<CollectibleComponent>(id)) {
                 auto& cc = const_cast<Scene&>(scene).GetComponent<CollectibleComponent>(id);
                 entity["collectible"] = {
@@ -101,12 +101,12 @@ namespace Engine {
                 };
             }
 
-            // Script
+            // Скрипт
             if (entityName == "Player" || scene.HasComponent<NativeScriptComponent>(id)) {
                 entity["script"] = {{"type", "PlayerController"}};
             }
 
-            // RigidBody
+            // Твёрдое тело (физика)
             if (scene.HasComponent<RigidBodyComponent>(id)) {
                 auto& rb = const_cast<Scene&>(scene).GetComponent<RigidBodyComponent>(id);
                 entity["rigidbody"] = {
@@ -132,7 +132,7 @@ namespace Engine {
         return true;
     }
 
-    // Load
+    // Загрузка сцены
     bool SceneSerializer::Load(Scene& scene, const std::string& filepath) {
         std::ifstream in(filepath);
         if (!in.is_open()) {
@@ -149,12 +149,12 @@ namespace Engine {
         }
         in.close();
 
-        // Clear existing scene
-        auto entityIds = scene.GetEntities(); // copy
+        // Очистка текущей сцены
+        auto entityIds = scene.GetEntities(); // копия списка ID
         for (uint32_t id : entityIds)
             scene.DestroyEntity(Entity(id, &scene));
 
-        // Load entities
+        // Загрузка сущностей
         for (auto& jEntity : root["entities"]) {
             if (jEntity.contains("tilemap") && !jEntity.contains("sprite")) continue;
 
@@ -164,7 +164,7 @@ namespace Engine {
 
             Entity entity = scene.CreateEntity(name);
 
-            // Transform
+            // Трансформация
             if (jEntity.contains("transform")) {
                 auto& tc = entity.GetComponent<TransformComponent>();
                 auto& jt = jEntity["transform"];
@@ -173,7 +173,7 @@ namespace Engine {
                 if (jt.contains("scale"))    tc.Scale    = JsonToVec2(jt["scale"]);
             }
 
-            // Sprite
+            // Спрайт
             if (jEntity.contains("sprite")) {
                 auto& js = jEntity["sprite"];
                 SpriteComponent sc;
@@ -188,7 +188,7 @@ namespace Engine {
                 entity.AddComponent<SpriteComponent>(sc);
             }
 
-            // Collectible
+            // Собираемый предмет
             if (jEntity.contains("collectible") || name.find("Coin") != std::string::npos) {
                 CollectibleComponent cc;
                 if (jEntity.contains("collectible")) {
@@ -205,7 +205,7 @@ namespace Engine {
                 entity.AddComponent<CollectibleComponent>(cc);
             }
 
-            // RigidBody
+            // Твёрдое тело (физика)
             if (jEntity.contains("rigidbody")) {
                 auto& jr = jEntity["rigidbody"];
                 RigidBodyComponent rb;
@@ -213,7 +213,7 @@ namespace Engine {
                 if (jr.contains("halfSize")) rb.HalfSize = JsonToVec2(jr["halfSize"]);
                 if (jr.contains("density"))  rb.Density  = jr["density"].get<float>();
                 if (jr.contains("friction")) rb.Friction = jr["friction"].get<float>();
-                rb.Initialized = false; // physics will re-create the body
+                rb.Initialized = false; // физика пересоздаст тело при следующем обновлении
                 entity.AddComponent<RigidBodyComponent>(rb);
             }
         }

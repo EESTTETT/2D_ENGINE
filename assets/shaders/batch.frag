@@ -10,7 +10,7 @@ out vec4 FragColor;
 
 void main() {
     vec4 texColor = vec4(1.0);
-    // Switch for macOS GLSL 3.30 compatibility (no dynamic sampler indexing)
+    // Switch для совместимости с GLSL 3.30 на macOS (нет динамической индексации sampler-массива)
     switch (int(v_TexIndex)) {
         case  0: texColor = texture(u_Textures[ 0], v_TexCoord); break;
         case  1: texColor = texture(u_Textures[ 1], v_TexCoord); break;

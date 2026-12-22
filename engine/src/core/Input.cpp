@@ -6,8 +6,8 @@ namespace Engine {
     static std::unordered_map<sf::Keyboard::Key, bool> s_KeyStates;
     static std::unordered_map<sf::Mouse::Button, bool> s_MouseStates;
 
-    // Map physical keyboard scancodes to standard keys.
-    // This ensures WASD works regardless of whether macOS is set to Russian, English, etc.
+    // Сопоставляем физические скан-коды клавиатуры со стандартными клавишами.
+    // Это гарантирует работу WASD независимо от раскладки macOS (русская, английская и т. д.).
     static sf::Keyboard::Key ScancodeToKey(sf::Keyboard::Scan scan) {
         using S = sf::Keyboard::Scan;
         using K = sf::Keyboard::Key;

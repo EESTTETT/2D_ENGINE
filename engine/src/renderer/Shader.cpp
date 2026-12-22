@@ -9,7 +9,7 @@
 
 namespace Engine {
 
-    // Read a text file into a string
+    // Чтение текстового файла в строку
     std::string Shader::ReadFile(const std::string& path) {
         std::ifstream file(path, std::ios::in);
         if (!file.is_open()) {
@@ -21,7 +21,7 @@ namespace Engine {
         return ss.str();
     }
 
-    // Compile a single shader stage
+    // Компиляция одного этапа шейдера
     uint32_t Shader::CompileShader(uint32_t type, const std::string& source) {
         uint32_t id = glCreateShader(type);
         const char* src = source.c_str();
@@ -41,7 +41,7 @@ namespace Engine {
         return id;
     }
 
-    // Constructor
+    // Конструктор: читает, компилирует и линкует шейдерную программу
     Shader::Shader(const std::string& vertexPath, const std::string& fragmentPath) {
         std::string vertSrc = ReadFile(vertexPath);
         std::string fragSrc = ReadFile(fragmentPath);
@@ -75,7 +75,7 @@ namespace Engine {
     void Shader::Bind()   const { glUseProgram(m_RendererID); }
     void Shader::Unbind() const { glUseProgram(0); }
 
-    // Uniform helpers
+    // Вспомогательные методы для uniform-переменных
     int Shader::GetUniformLocation(const std::string& name) const {
         int loc = glGetUniformLocation(m_RendererID, name.c_str());
         if (loc == -1) {

@@ -5,16 +5,16 @@
 
 namespace Engine {
 
-    /// @brief Wraps an OpenGL 2D texture loaded via stb_image.
+    /// @brief Обёртка над 2D-текстурой OpenGL, загружаемой через stb_image.
     ///
-    /// Also supports creating a texture from raw pixel data (e.g. a 1×1
-    /// white pixel for solid-colour rendering).
+    /// Также поддерживает создание текстуры из сырых пикселей (например,
+    /// белый пиксель 1×1 для отрисовки сплошным цветом).
     class Texture2D {
     public:
-        /// Load from an image file (PNG, JPG, BMP, TGA, …).
+        /// Загрузить из файла изображения (PNG, JPG, BMP, TGA и др.).
         explicit Texture2D(const std::string& path);
 
-        /// Create from raw RGBA pixel data.
+        /// Создать из сырых данных пикселей в формате RGBA.
         Texture2D(uint32_t width, uint32_t height, const void* data);
 
         ~Texture2D();

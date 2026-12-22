@@ -31,16 +31,16 @@ namespace Engine {
     }
 
     void Camera2D::RecalculateViewMatrix() {
-        // Build a transform that moves and rotates the camera
+        // Строим матрицу трансформации, которая перемещает и поворачивает камеру
         glm::mat4 transform = glm::translate(glm::mat4(1.0f), m_Position)
                              * glm::rotate(glm::mat4(1.0f),
                                            glm::radians(m_Rotation),
                                            glm::vec3(0, 0, 1));
 
-        // The view matrix is the inverse of the camera's transform
+        // Матрица вида (View) — это обратная матрица трансформации камеры
         m_View = glm::inverse(transform);
 
-        // Apply zoom by scaling projection
+        // Применяем масштабирование (зум) к матрице проекции
         glm::mat4 zoomedProjection = glm::scale(m_Projection, glm::vec3(m_Zoom, m_Zoom, 1.0f));
 
         m_ViewProjection = zoomedProjection * m_View;

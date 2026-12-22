@@ -21,7 +21,7 @@ namespace Engine {
                 b2DestroyBody(rb.BodyId);
             }
         }
-        // Call OnDestroy for scripts
+        // Вызов OnDestroy для скриптов
         if (HasComponent<NativeScriptComponent>(id)) {
             auto& nsc = GetComponent<NativeScriptComponent>(id);
             if (nsc.Instance) {
@@ -35,9 +35,9 @@ namespace Engine {
         m_Entities.erase(id);
     }
 
-    // Physics + Scripts system
+    // Система физики и скриптов
     void Scene::OnUpdate(float dt, PhysicsWorld& physics) {
-        // 1. Initialise rigid bodies
+        // 1. Инициализация твёрдых тел (Box2D)
         Each<RigidBodyComponent>([&](uint32_t id, RigidBodyComponent& rb) {
             if (rb.Initialized) return;
             if (!HasComponent<TransformComponent>(id)) return;
@@ -49,7 +49,7 @@ namespace Engine {
             rb.Initialized = true;
         });
 
-        // 2. Run native scripts
+        // 2. Выполнение нативных скриптов
         Each<NativeScriptComponent>([&](uint32_t id, NativeScriptComponent& nsc) {
             if (!nsc.Instance) {
                 if (!nsc.CreateFunc) return;
@@ -60,10 +60,10 @@ namespace Engine {
             nsc.Instance->OnUpdate(dt);
         });
 
-        // 3. Step physics
+        // 3. Шаг физической симуляции
         physics.Step(dt);
 
-        // 4. Sync Transform <- RigidBody
+        // 4. Синхронизация Transform <- RigidBody
         Each<RigidBodyComponent>([&](uint32_t id, RigidBodyComponent& rb) {
             if (!rb.Initialized) return;
             if (rb.Type == BodyType::Static) return;
@@ -74,11 +74,11 @@ namespace Engine {
         });
     }
 
-    // Render system
+    // Система рендеринга
     void Scene::OnRender(const Camera2D& camera) {
         Renderer2D::BeginScene(camera);
 
-        // Sprites
+        // Спрайты
         Each<SpriteComponent>([&](uint32_t id, SpriteComponent& sc) {
             if (!HasComponent<TransformComponent>(id)) return;
             auto& tc = GetComponent<TransformComponent>(id);

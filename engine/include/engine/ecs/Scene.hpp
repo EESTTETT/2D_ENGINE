@@ -83,7 +83,7 @@ namespace Engine {
         std::unordered_map<std::type_index, std::unique_ptr<IComponentArray>> m_Arrays;
     };
 
-    // Template definitions
+    // Реализации шаблонных методов Scene
     template <typename T, typename... Args>
     T& Scene::AddComponent(uint32_t id, Args&&... args) {
         auto& arr = GetOrCreateArray<T>();
@@ -115,7 +115,7 @@ namespace Engine {
             func(id, comp);
     }
 
-    // Entity template definitions
+    // Реализации шаблонных методов Entity
     template <typename T, typename... Args>
     T& Entity::AddComponent(Args&&... args) {
         return m_Scene->AddComponent<T>(m_ID, std::forward<Args>(args)...);

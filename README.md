@@ -1,6 +1,20 @@
 # My2DEngine
 
 Собственный 2D игровой движок на **C++17** (OpenGL 3.3 Core, SFML 3, Box2D v3, GLM, Dear ImGui) с редактором уровней
+
+## Скриншоты
+
+### Основной интерфейс редактора
+![Основной интерфейс редактора](docs/screenshots/editor_main.png)
+
+### Режим моделирования: выделение объектов и предпросмотр симметрии (`Sym X Ghost`)
+![Режим моделирования и симметрия](docs/screenshots/editor_symmetry.png)
+
+### Менеджер сохранённых карт (`Maps Manager`)
+![Менеджер карт](docs/screenshots/maps_manager.png)
+
+---
+
 ## Требования
 
 - Компилятор с поддержкой **C++17** (Clang / GCC / MSVC)

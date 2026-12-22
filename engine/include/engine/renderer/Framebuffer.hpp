@@ -4,17 +4,17 @@
 
 namespace Engine {
 
-    /// @brief Off-screen framebuffer for rendering a scene into a texture.
+    /// @brief Внеэкранный фреймбуфер для рендеринга сцены в текстуру.
     ///
-    /// Used by the editor to render the game scene into an ImGui viewport.
-    /// Also useful for post-processing effects.
+    /// Используется редактором для вывода игровой сцены во вьюпорт ImGui.
+    /// Также подходит для эффектов постобработки.
     ///
-    /// Usage:
+    /// Использование:
     ///   Framebuffer fb(1280, 720);
     ///   fb.Bind();
-    ///   // ... render scene ...
+    ///   // ... рендер сцены ...
     ///   fb.Unbind();
-    ///   // fb.GetColorAttachmentID() -> use as texture
+    ///   // fb.GetColorAttachmentID() -> использовать как текстуру
     class Framebuffer {
     public:
         Framebuffer(int width, int height);
@@ -23,13 +23,13 @@ namespace Engine {
         Framebuffer(const Framebuffer&) = delete;
         Framebuffer& operator=(const Framebuffer&) = delete;
 
-        /// Bind this framebuffer as the render target.
+        /// Привязать этот фреймбуфер как цель рендеринга.
         void Bind();
 
-        /// Unbind (switch back to the default framebuffer).
+        /// Отвязать (вернуться к стандартному фреймбуферу окна).
         void Unbind();
 
-        /// Resize the framebuffer (recreates internal textures).
+        /// Изменить размер фреймбуфера (пересоздаёт внутренние текстуры).
         void Resize(int width, int height);
 
         uint32_t GetColorAttachmentID() const { return m_ColorAttachment; }
@@ -40,8 +40,8 @@ namespace Engine {
         void Invalidate();
 
         uint32_t m_FBO             = 0;
-        uint32_t m_ColorAttachment = 0;  // GL texture
-        uint32_t m_DepthAttachment = 0;  // renderbuffer
+        uint32_t m_ColorAttachment = 0;  // текстура OpenGL
+        uint32_t m_DepthAttachment = 0;  // рендербуфер глубины/трафарета
         int      m_Width           = 0;
         int      m_Height          = 0;
     };

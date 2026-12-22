@@ -8,23 +8,22 @@
 
 namespace Engine {
 
-    /// @brief Manages sound effects and background music via SFML Audio.
+    /// @brief Управляет звуковыми эффектами через SFML Audio.
     ///
-    /// Usage:
+    /// Использование:
     ///   AudioManager audio;
     ///   audio.LoadSound("jump", "assets/audio/jump.wav");
     ///   audio.PlaySound("jump");
-    ///   audio.PlayMusic("assets/audio/bgm.ogg", true);
     class AudioManager {
     public:
         AudioManager()  = default;
         ~AudioManager() = default;
 
-        // Sound effects
-        /// Pre-load a sound effect from a file.
+        // Звуковые эффекты
+        /// Предзагрузить звуковой эффект из файла.
         void LoadSound(const std::string& name, const std::string& path);
 
-        /// Play a pre-loaded sound effect.
+        /// Воспроизвести предзагруженный звуковой эффект.
         void PlaySound(const std::string& name, float volume = 100.0f);
 
     private:

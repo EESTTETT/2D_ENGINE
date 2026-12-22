@@ -15,14 +15,14 @@
 #include <string>
 #include <vector>
 
-// Console
+// Консоль редактора
 static std::deque<std::string> g_Log;
 static void Log(const std::string& msg) {
     g_Log.push_back(msg);
     if (g_Log.size() > 200) g_Log.pop_front();
 }
 
-//  SCRIPTS
+// СКРИПТЫ ИГРОВЫХ ОБЪЕКТОВ
 
 class PlayerController : public Engine::ScriptableEntity {
 public:
@@ -39,11 +39,11 @@ private:
 
     bool CheckGrounded(b2BodyId bodyId, const glm::vec2& vel) {
         if (!Physics) return false;
-        if (vel.y > 0.5f) return false; // Ascending in jump, not grounded
+        if (vel.y > 0.5f) return false; // Движение вверх в прыжке — персонаж не на земле
 
         b2WorldId worldId = Physics->GetWorldId();
 
-        // 1. Box2D contact data check (fast and exact)
+        // 1. Проверка контактов Box2D (быстро и точно)
         int capacity = b2Body_GetContactCapacity(bodyId);
         if (capacity > 0) {
             std::vector<b2ContactData> contacts(capacity);
@@ -59,7 +59,7 @@ private:
             }
         }
 
-        // 2. 3-point downward raycast from feet (immune to seams and moving crates)
+        // 2. Трёхточечный луч вниз от ног (устойчив к стыкам и движущимся ящикам)
         b2Vec2 pos = b2Body_GetPosition(bodyId);
         b2QueryFilter filter = b2DefaultQueryFilter();
         float halfW = 0.40f;
@@ -88,10 +88,10 @@ public:
         auto& rb = GetComponent<Engine::RigidBodyComponent>();
         if (!rb.Initialized) return;
 
-        // Skip player movement when typing into an ImGui text field
+        // Пропускаем движение игрока, если сейчас идёт ввод в текстовое поле ImGui
         if (Engine::ImGuiLayer::WantCaptureKeyboard()) return;
 
-        // Support both WASD and Arrow keys
+        // Поддержка и WASD, и клавиш-стрелок
         bool moveLeft  = Engine::Input::IsKeyPressed(sf::Keyboard::Key::A) || 
                          Engine::Input::IsKeyPressed(sf::Keyboard::Key::Left);
         bool moveRight = Engine::Input::IsKeyPressed(sf::Keyboard::Key::D) || 
@@ -109,28 +109,28 @@ public:
         else if (moveRight && !moveLeft) vel.x =  MoveSpeed;
         else                             vel.x *= 0.85f;
 
-        // Ground detection with Coyote Time
+        // Определение земли с учётом Coyote Time (задержки после схода с края)
         bool isGrounded = CheckGrounded(rb.BodyId, vel);
         if (isGrounded) {
             m_CoyoteTimer = 0.12f;
-            m_JumpsLeft = 2; // Full reset when grounded
+            m_JumpsLeft = 2; // Полный сброс прыжков при касании земли
         } else {
             if (m_CoyoteTimer > 0.0f) {
                 m_CoyoteTimer -= dt;
             }
         }
 
-        // Jump logic:
+        // Логика прыжка:
         if (jumpKey) {
             if (!m_JumpPressedLastFrame) {
-                // Ground jump
+                // Прыжок с земли
                 if (isGrounded || m_CoyoteTimer > 0.0f) {
                     vel.y = JumpImpulse;
                     if (Audio) Audio->PlaySound("jump");
                     m_CoyoteTimer = 0.0f;
                     m_JumpsLeft = 1;
                 }
-                // Air double jump (78% impulse)
+                // Двойной прыжок в воздухе (78% импульса)
                 else if (m_JumpsLeft > 0) {
                     vel.y = JumpImpulse * 0.78f;
                     if (Audio) Audio->PlaySound("jump");
@@ -142,16 +142,16 @@ public:
             m_JumpPressedLastFrame = false;
         }
 
-        // Commit linear velocity to physics body
+        // Применяем линейную скорость к физическому телу
         Physics->SetLinearVelocity(rb.BodyId, vel);
     }
 };
 
-// Map Management Structures & Functions
+// Структуры и функции управления картами
 struct MapFileInfo {
-    std::string Name;        // e.g. "default", "Level_1"
-    std::string Filename;    // e.g. "default.json", "Level_1.json"
-    std::string FullPath;    // e.g. "assets/scenes/default.json"
+    std::string Name;        // например, "default", "Level_1"
+    std::string Filename;    // например, "default.json", "Level_1.json"
+    std::string FullPath;    // например, "assets/scenes/default.json"
     uintmax_t   FileSizeBytes = 0;
 };
 
@@ -184,7 +184,7 @@ static std::vector<MapFileInfo> ScanAvailableMaps() {
         if (!entry.is_regular_file()) continue;
         std::string filename = entry.path().filename().string();
         if (entry.path().extension() == ".json") {
-            // Filter out the internal gameplay runtime snapshot
+            // Исключаем внутренний временный снимок активной игры
             if (filename == "active_run.json") continue;
 
             MapFileInfo info;
@@ -223,7 +223,7 @@ int main() {
     Engine::SceneSerializer::RegisterTexture("coin",  &coinTex);
     Engine::AudioManager audio;
 
-    // Load sound effects
+    // Загрузка звуковых эффектов
     audio.LoadSound("jump",    "assets/audio/jump.wav");
     audio.LoadSound("collect", "assets/audio/collect.wav");
 
@@ -235,16 +235,16 @@ int main() {
     uint32_t selectedEntity=0, playerId=0;
     glm::vec4 bgColor={0.12f,0.12f,0.18f,1};
 
-    // Red World Frame & Coordinate Axes
-    bool showWorldBounds   = true;                     // Red world frame
-    bool showCoordAxes     = true;                     // Center axes (X=0, Y=0)
-    glm::vec2 outerBoundsX = {-50.0f, 50.0f};          // -50 to 50 on X
-    glm::vec2 outerBoundsY = {-40.0f, 40.0f};          // -40 to 40 on Y
-    float frameThickness   = 0.35f;                    // Line thickness in world units
-    glm::vec4 outerFrameColor = {1.0f, 0.2f, 0.2f, 0.9f}; // Red frame color
-    glm::vec4 axesColor       = {1.0f, 1.0f, 1.0f, 0.25f}; // Semi-transparent white axes
+    // Красная рамка границ мира и оси координат
+    bool showWorldBounds   = true;                     // Красная рамка мира
+    bool showCoordAxes     = true;                     // Центральные оси (X=0, Y=0)
+    glm::vec2 outerBoundsX = {-50.0f, 50.0f};          // От -50 до 50 по X
+    glm::vec2 outerBoundsY = {-40.0f, 40.0f};          // От -40 до 40 по Y
+    float frameThickness   = 0.35f;                    // Толщина линии в мировых единицах
+    glm::vec4 outerFrameColor = {1.0f, 0.2f, 0.2f, 0.9f}; // Цвет красной рамки
+    glm::vec4 axesColor       = {1.0f, 1.0f, 1.0f, 0.25f}; // Полупрозрачные белые оси
 
-    // Map Management State
+    // Состояние менеджера карт
     std::string currentMapFilePath = "";
     std::string currentMapName = "Demo Map (12 Coins)";
     std::string activeScenePath = "";
@@ -258,18 +258,18 @@ int main() {
     std::string mapTargetForAction = "";
     int selectedMapIndex = 0;
 
-    // Modeling & Selection State
+    // Состояние редактирования и выделения объектов
     bool isDraggingEntity      = false;
     bool isPanningCamera       = false;
     bool cameraFollowPlayer    = true;
     bool panPausedFollow       = false;
     glm::vec2 dragOffset       = {0.0f, 0.0f};
     bool snapToGrid            = false;
-    float gridSize             = 0.5f;                  // Grid snap step (0.5m or 1.0m)
-    bool showSymmetryPreview   = true;                  // Show cyan ghost at (-X, Y)
-    glm::vec2 rmbSpawnWorldPos = {0.0f, 0.0f};          // Recorded mouse pos for context menu
+    float gridSize             = 0.5f;                  // Шаг привязки к сетке (0.5м или 1.0м)
+    bool showSymmetryPreview   = true;                  // Показывать голубой силуэт симметрии в (-X, Y)
+    glm::vec2 rmbSpawnWorldPos = {0.0f, 0.0f};          // Запомненная позиция мыши для контекстного меню
 
-    // Scene Loading & Demo Setup
+    // Загрузка сцены и настройка демо-уровня
     auto bindLoadedScene = [&]() {
         playerId = 0;
         for (uint32_t id : scene.GetEntities()) {
@@ -386,7 +386,7 @@ int main() {
         rb.Initialized = true;
     };
 
-    // Entity Creation & Symmetry Helpers
+    // Вспомогательные функции создания и симметрии сущностей
     auto createPlatformAt = [&](glm::vec2 pos) -> uint32_t {
         auto e = scene.CreateEntity("Platform");
         e.GetComponent<Engine::TransformComponent>().Position = pos;
@@ -497,21 +497,21 @@ int main() {
 
     auto lastTime = std::chrono::high_resolution_clock::now();
 
-    //  MAIN LOOP
+    // ГЛАВНЫЙ ИГРОВОЙ ЦИКЛ
     while (window.IsOpen()) {
         auto now = std::chrono::high_resolution_clock::now();
         float dt = std::chrono::duration<float>(now - lastTime).count();
         lastTime = now;
         if (dt > 0.05f) dt = 0.05f;
 
-        // Events
+        // Обработка событий окна
         while (const auto event = window.PollEvents()) {
             Engine::Input::ProcessEvent(*event);
 
             if (editorMode) Engine::ImGuiLayer::ProcessEvent(*event);
             if (event->is<sf::Event::Closed>()) window.Close();
             if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
-                // Esc: return to Editor from Standalone, or deselect/cancel drag in Editor
+                // Esc: возврат в редактор из игры или снятие выделения/отмена перетаскивания в редакторе
                 if (key->code == sf::Keyboard::Key::Escape) {
                     if (!editorMode) {
                         editorMode = true;
@@ -523,7 +523,7 @@ int main() {
                     }
                 }
                 
-                // F1 = toggle editor/game mode
+                // F1 = переключение режима редактора / игры
                 if (key->code == sf::Keyboard::Key::F1) {
                     if (editorMode) {
                         enterStandaloneMode();
@@ -534,7 +534,7 @@ int main() {
                     }
                 }
                 
-                // P = Play / Pause anywhere (editor or standalone game)
+                // P = Пауза / продолжить (в редакторе и в игре)
                 bool isP = (key->code == sf::Keyboard::Key::P || key->scancode == sf::Keyboard::Scan::P);
                 if (isP && (!editorMode || !Engine::ImGuiLayer::WantCaptureKeyboard())) {
                     isPlaying = !isPlaying;
@@ -542,7 +542,7 @@ int main() {
                     Log(isPlaying ? "[INFO] Game Playing" : "[INFO] Game Paused");
                 }
                 
-                // Ctrl+S = Save scene
+                // Ctrl+S = Сохранить сцену
                 bool isS = (key->code == sf::Keyboard::Key::S || key->scancode == sf::Keyboard::Scan::S);
                 if (isS && key->control) {
                     if (!currentMapFilePath.empty()) {
@@ -553,19 +553,19 @@ int main() {
                     }
                 }
                 
-                // R = Restart game at any moment
+                // R = Перезапустить игру в любой момент
                 bool isR = (key->code == sf::Keyboard::Key::R || key->scancode == sf::Keyboard::Scan::R);
                 if (isR && (!editorMode || !Engine::ImGuiLayer::WantCaptureKeyboard())) {
                     restartCurrentLevel();
                 }
 
-                // Delete / Backspace = Delete selected entity in editor
+                // Delete / Backspace = Удалить выделенную сущность в редакторе
                 bool isDel = (key->code == sf::Keyboard::Key::Delete || key->code == sf::Keyboard::Key::Backspace);
                 if (isDel && editorMode && !Engine::ImGuiLayer::WantCaptureKeyboard()) {
                     deleteSelectedEntity();
                 }
 
-                // Ctrl+D = Duplicate selected entity
+                // Ctrl+D = Дублировать выделенную сущность
                 bool isD = (key->code == sf::Keyboard::Key::D || key->scancode == sf::Keyboard::Scan::D);
                 if (isD && key->control && editorMode && !Engine::ImGuiLayer::WantCaptureKeyboard()) {
                     if (selectedEntity != 0) {
@@ -573,7 +573,7 @@ int main() {
                     }
                 }
 
-                // Ctrl+M = Mirror selected entity across X
+                // Ctrl+M = Отразить выделенную сущность по оси X
                 bool isM = (key->code == sf::Keyboard::Key::M || key->scancode == sf::Keyboard::Scan::M);
                 if (isM && key->control && editorMode && !Engine::ImGuiLayer::WantCaptureKeyboard()) {
                     if (selectedEntity != 0) {
@@ -590,7 +590,7 @@ int main() {
             }
         }
 
-        // Keyboard Zoom (Q = zoom out, E = zoom in)
+        // Зум с клавиатуры (Q = отдалить, E = приблизить)
         if (!editorMode || !Engine::ImGuiLayer::WantCaptureKeyboard()) {
             if (Engine::Input::IsKeyPressed(sf::Keyboard::Key::E)) {
                 zoom = std::min(4.0f, zoom + 1.5f * dt);
@@ -602,11 +602,11 @@ int main() {
             }
         }
 
-        // Update
+        // Обновление логики и физики
         if (isPlaying && !gameState.GameOver) {
             gameState.GameTime += dt;
 
-            // Configure scripts
+            // Настройка скриптов сущностей
             scene.Each<Engine::NativeScriptComponent>([&](uint32_t id, Engine::NativeScriptComponent& nsc){
                 if (auto* pc = dynamic_cast<PlayerController*>(nsc.Instance)) {
                     pc->Physics = physics.get();
@@ -619,14 +619,14 @@ int main() {
             Engine::GameSystems::UpdateCollectibles(scene, dt);
             Engine::GameSystems::CheckCollection(scene, playerId, gameState, &audio);
 
-            // Win condition: collected all coins
+            // Условие победы: собраны все монеты
             if (gameState.TotalCoins > 0 && gameState.Collected >= gameState.TotalCoins && !gameState.GameOver) {
                 gameState.GameOver = true;
                 gameState.Won = true;
                 Log("[INFO] Congratulations! You collected all coins and won! Press R to play again.");
             }
 
-            // Abyss fall detection: falls below the bottom of World Bounds (Red Frame)
+            // Проверка падения в пропасть: ниже нижней границы мира (красной рамки)
             if (playerId != 0 && scene.GetEntities().count(playerId) &&
                 scene.HasComponent<Engine::TransformComponent>(playerId)) {
                 auto& ptc = scene.GetComponent<Engine::TransformComponent>(playerId);
@@ -638,7 +638,7 @@ int main() {
             }
         }
 
-        // Smooth camera tracking of Player (Standalone, Playing, and after moving Player in Viewport)
+        // Плавное слежение камеры за игроком (в игре, при запуске и после переноса игрока во вьюпорте)
         bool shouldTrackPlayer = (!editorMode) ||
                                  (cameraFollowPlayer && !panPausedFollow && !isDraggingEntity && !isPanningCamera);
         if (shouldTrackPlayer && playerId != 0 && scene.GetEntities().count(playerId) &&
@@ -649,7 +649,7 @@ int main() {
             camera.SetPosition(cameraPos);
         }
 
-        // Render
+        // Рендеринг сцены
         if (editorMode) {
             sceneFB.Bind();
         } else {
@@ -666,7 +666,7 @@ int main() {
         Engine::Renderer2D::ResetStats();
         scene.OnRender(camera);
 
-        // Red World Frame & Coordinate Axes
+        // Красная рамка границ мира и оси координат
         if (showWorldBounds || showCoordAxes) {
             Engine::Renderer2D::BeginScene(camera);
 
@@ -676,13 +676,13 @@ int main() {
                 float midX = (minP.x + maxP.x) * 0.5f;
                 float midY = (minP.y + maxP.y) * 0.5f;
 
-                // 4 border segments
+                // 4 стороны рамки
                 Engine::Renderer2D::DrawQuad({midX, minP.y}, {w + thick, thick}, color);
                 Engine::Renderer2D::DrawQuad({midX, maxP.y}, {w + thick, thick}, color);
                 Engine::Renderer2D::DrawQuad({minP.x, midY}, {thick, h + thick}, color);
                 Engine::Renderer2D::DrawQuad({maxP.x, midY}, {thick, h + thick}, color);
 
-                // Corner squares for sharp corners
+                // Угловые квадраты для ровных стыков рамки
                 float cThick = thick * 2.0f;
                 Engine::Renderer2D::DrawQuad({minP.x, minP.y}, {cThick, cThick}, color);
                 Engine::Renderer2D::DrawQuad({maxP.x, minP.y}, {cThick, cThick}, color);
@@ -690,22 +690,22 @@ int main() {
                 Engine::Renderer2D::DrawQuad({maxP.x, maxP.y}, {cThick, cThick}, color);
             };
 
-            // 1. Center Axes (X = 0, Y = 0)
+            // 1. Центральные оси (X = 0, Y = 0)
             if (showCoordAxes) {
                 float axisThick = std::max(0.08f, frameThickness * 0.35f);
                 float maxX = outerBoundsX.y;
                 float minX = outerBoundsX.x;
                 float maxY = outerBoundsY.y;
                 float minY = outerBoundsY.x;
-                // Horizontal axis (Y = 0)
+                // Горизонтальная ось (Y = 0)
                 Engine::Renderer2D::DrawQuad({(minX + maxX) * 0.5f, 0.0f}, {maxX - minX, axisThick}, axesColor);
-                // Vertical axis (X = 0)
+                // Вертикальная ось (X = 0)
                 Engine::Renderer2D::DrawQuad({0.0f, (minY + maxY) * 0.5f}, {axisThick, maxY - minY}, axesColor);
-                // Origin center point (0, 0)
+                // Центр координат (0, 0)
                 Engine::Renderer2D::DrawQuad({0.0f, 0.0f}, {axisThick * 3.5f, axisThick * 3.5f}, {1.0f, 1.0f, 0.2f, 0.9f});
             }
 
-            // 2. Red World Frame (e.g. -50..50, -40..40)
+            // 2. Красная рамка мира (например, -50..50, -40..40)
             if (showWorldBounds) {
                 drawRectFrame(
                     {outerBoundsX.x, outerBoundsY.x},
@@ -722,7 +722,7 @@ int main() {
 
         auto stats = Engine::Renderer2D::GetStats();
 
-        // HUD (always shown in standalone mode)
+        // HUD (всегда отображается в автономном игровом режиме)
         if (!editorMode) {
             Engine::ImGuiLayer::Begin();
 
@@ -744,7 +744,7 @@ int main() {
             ImGui::PopStyleVar();
             ImGui::PopStyleColor();
 
-            // Pause overlay in standalone mode (centered, 2x bigger PAUSED text)
+            // Экран паузы в игровом режиме (по центру, увеличенный текст PAUSED)
             if (!isPlaying && !gameState.GameOver) {
                 auto sz = window.GetNativeWindow().getSize();
                 ImGui::SetNextWindowPos(ImVec2(sz.x * 0.5f, sz.y * 0.5f), 0, ImVec2(0.5f, 0.5f));
@@ -763,7 +763,7 @@ int main() {
                 ImGui::PopStyleVar();
             }
 
-            // Game Over overlay
+            // Экран окончания игры (Game Over)
             if (gameState.GameOver) {
                 auto sz = window.GetNativeWindow().getSize();
                 ImGui::SetNextWindowPos(ImVec2(sz.x*0.5f, sz.y*0.4f), 0, ImVec2(0.5f,0.5f));
@@ -786,7 +786,7 @@ int main() {
             Engine::ImGuiLayer::End();
         }
 
-        // Editor UI
+        // Интерфейс редактора (Editor UI)
         if (editorMode) {
             auto winSz = window.GetNativeWindow().getSize();
             glViewport(0,0,(int)winSz.x,(int)winSz.y);
@@ -795,7 +795,7 @@ int main() {
 
             Engine::ImGuiLayer::Begin();
 
-            // Menu
+            // Верхнее меню
             if (ImGui::BeginMainMenuBar()) {
                 if (ImGui::BeginMenu("File")) {
                     if (ImGui::MenuItem("New Map (Clear Scene)")) {
@@ -825,7 +825,7 @@ int main() {
                         activeScenePath = "";
                         currentMapFilePath = "";
                         currentMapName = "Untitled";
-                        isPlaying = false; // Pause physics so level builder starts in calm edit mode
+                        isPlaying = false; // Ставим физику на паузу, чтобы редактор уровня открывался в спокойном режиме
                         Log("[INFO] New empty map created. Physics paused for editing (Press Play or P to simulate).");
                     }
                     ImGui::Separator();
@@ -932,7 +932,7 @@ int main() {
                 ImGui::EndMainMenuBar();
             }
 
-            // Fixed 5-panel editor layout
+            // Фиксированная раскладка редактора из 5 панелей
             const ImGuiViewport* mainVp = ImGui::GetMainViewport();
             ImVec2 workPos  = mainVp->WorkPos;
             ImVec2 workSize = mainVp->WorkSize;
@@ -962,13 +962,13 @@ int main() {
                 ImGuiWindowFlags_NoDocking |
                 ImGuiWindowFlags_NoSavedSettings;
 
-            // Viewport (Top-Center)
+            // Вьюпорт (верх-центр)
             ImGui::SetNextWindowPos(ImVec2(workPos.x + pad + hierW + pad, topY), ImGuiCond_Always);
             ImGui::SetNextWindowSize(ImVec2(viewW, topH), ImGuiCond_Always);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0,0));
             ImGui::Begin("Viewport", nullptr, staticWindowFlags);
             {
-                // Viewport Header Toolbar
+                // Панель инструментов в заголовке вьюпорта
                 ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6, 4));
                 ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6, 4));
 
@@ -1066,8 +1066,8 @@ int main() {
                         float a=vp.x/vp.y;
                         camera.SetProjection(-camH*a,camH*a,-camH,camH);
                     }
-                    // InvisibleButton catches all mouse interactions (LMB, RMB, MMB) on the canvas
-                    // so Dear ImGui does not treat dragging as moving/undocking the Viewport window.
+                    // InvisibleButton перехватывает все события мыши (ЛКМ, ПКМ, СКМ) на холсте,
+                    // чтобы Dear ImGui не воспринимал перетаскивание как перемещение окна Viewport.
                     ImGui::InvisibleButton("##ViewportCanvas", vp,
                         ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight | ImGuiButtonFlags_MouseButtonMiddle);
 
@@ -1078,7 +1078,7 @@ int main() {
                     ImVec2 mousePos = ImGui::GetMousePos();
                     ImDrawList* draw = ImGui::GetWindowDrawList();
 
-                    // Render scene framebuffer into the canvas area
+                    // Вывод текстуры фреймбуфера сцены в область холста
                     draw->AddImage((ImTextureID)(uintptr_t)sceneFB.GetColorAttachmentID(),
                                    p0, p1, ImVec2(0,1), ImVec2(1,0));
 
@@ -1096,7 +1096,7 @@ int main() {
                     glm::vec4 worldPos4 = invVP * glm::vec4(normX, normY, 0.0f, 1.0f);
                     glm::vec2 worldMouse = { worldPos4.x, worldPos4.y };
 
-                    // Mouse Wheel Zoom in Viewport
+                    // Зум колёсиком мыши во вьюпорте
                     if (isHovered) {
                         float wheel = ImGui::GetIO().MouseWheel;
                         if (wheel != 0.0f) {
@@ -1105,7 +1105,7 @@ int main() {
                         }
                     }
 
-                    // Camera Panning (Empty canvas LMB, MMB, or Space/Alt + LMB)
+                    // Панорамирование камеры (ЛКМ по пустому фону, СКМ или Space/Alt + ЛКМ)
                     bool panWithSpace = (ImGui::IsKeyDown(ImGuiKey_Space) || ImGui::IsKeyDown(ImGuiKey_LeftAlt)) && ImGui::IsMouseDown(ImGuiMouseButton_Left);
                     bool panWithMmb   = ImGui::IsMouseDown(ImGuiMouseButton_Middle);
                     if (isActive && (panWithSpace || panWithMmb)) {
@@ -1117,7 +1117,7 @@ int main() {
                         if (ImGui::IsMouseDown(ImGuiMouseButton_Left) || ImGui::IsMouseDown(ImGuiMouseButton_Middle)) {
                             ImVec2 delta = ImGui::GetIO().MouseDelta;
                             if (delta.x != 0.0f || delta.y != 0.0f) {
-                                panPausedFollow = true; // Hold manual panned view until Player moves
+                                panPausedFollow = true; // Удерживаем ручной сдвиг камеры, пока игрок не начнёт двигаться
                                 float worldUnitsPerPixel = (camH * 2.0f / zoom) / (p1.y - p0.y);
                                 cameraPos.x -= delta.x * worldUnitsPerPixel;
                                 cameraPos.y += delta.y * worldUnitsPerPixel;
@@ -1129,12 +1129,12 @@ int main() {
                         }
                     }
 
-                    // Focus / Center View Hotkey (F or Home)
+                    // Горячая клавиша фокусировки / центрирования вида (F или Home)
                     if (isHovered && (ImGui::IsKeyPressed(ImGuiKey_F) || ImGui::IsKeyPressed(ImGuiKey_Home))) {
                         centerCamera(true);
                     }
 
-                    // Hover Detection
+                    // Определение наведения курсора (Hover)
                     uint32_t hoveredEntity = 0;
                     if (isHovered && !isDraggingEntity && !isPanningCamera) {
                         float hitDistSq = 1e9f;
@@ -1157,7 +1157,7 @@ int main() {
                         }
                     }
 
-                    // Mouse Drag & Selection
+                    // Перетаскивание и выделение объектов мышью
                     if (isHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !panWithSpace) {
                         if (hoveredEntity != 0) {
                             selectedEntity = hoveredEntity;
@@ -1165,7 +1165,7 @@ int main() {
                             isPanningCamera = false;
                             dragOffset = scene.GetComponent<Engine::TransformComponent>(selectedEntity).Position - worldMouse;
                         } else {
-                            // Clicked on empty canvas background: deselect and start PANNING the scene!
+                            // Клик по пустому фону холста: снимаем выделение и начинаем панорамирование сцены!
                             selectedEntity = 0;
                             isDraggingEntity = false;
                             isPanningCamera = true;
@@ -1180,7 +1180,7 @@ int main() {
                                 if (selectedEntity == playerId && cameraFollowPlayer) {
                                     panPausedFollow = false;
                                 }
-                                // Smooth edge auto-scroll when dragging an object near Viewport borders
+                                // Плавная автопрокрутка у краёв при перетаскивании объекта к границам вьюпорта
                                 constexpr float edgeMargin = 50.0f;
                                 constexpr float edgeSpeed  = 18.0f;
                                 glm::vec2 edgeScroll{0.0f, 0.0f};
@@ -1221,7 +1221,7 @@ int main() {
                         }
                     }
 
-                    // Right-Click Context Menu
+                    // Контекстное меню по правой кнопке мыши
                     if (isHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
                         if (hoveredEntity != 0) {
                             selectedEntity = hoveredEntity;
@@ -1271,10 +1271,10 @@ int main() {
                         ImGui::EndPopup();
                     }
 
-                    // Clip all canvas overlays strictly inside the Viewport image bounds
+                    // Обрезаем все поверх-рисуемые оверлеи строго по границам изображения вьюпорта
                     draw->PushClipRect(p0, p1, true);
 
-                    // Visual Snap Grid Overlay (shown when Snap is ON)
+                    // Визуальная сетка привязки (показывается, когда включён Snap)
                     if (snapToGrid && gridSize > 0.05f) {
                         glm::vec4 tlW = invVP * glm::vec4(-1.0f,  1.0f, 0.0f, 1.0f);
                         glm::vec4 brW = invVP * glm::vec4( 1.0f, -1.0f, 0.0f, 1.0f);
@@ -1296,7 +1296,7 @@ int main() {
                         }
                     }
 
-                    // Hover Highlight (Cyan)
+                    // Подсветка объекта при наведении (голубой цвет)
                     if (hoveredEntity != 0 && hoveredEntity != selectedEntity &&
                         scene.HasComponent<Engine::TransformComponent>(hoveredEntity)) {
                         auto& htc = scene.GetComponent<Engine::TransformComponent>(hoveredEntity);
@@ -1312,7 +1312,7 @@ int main() {
                                       IM_COL32(80, 200, 255, 180), 2.0f, 0, 1.5f);
                     }
 
-                    // Visual Overlays: Selection Box & Symmetry Ghost
+                    // Визуальные оверлеи: рамка выделения и силуэт симметрии
                     if (selectedEntity != 0 && scene.GetEntities().count(selectedEntity) &&
                         scene.HasComponent<Engine::TransformComponent>(selectedEntity)) {
                         auto& tc = scene.GetComponent<Engine::TransformComponent>(selectedEntity);
@@ -1326,7 +1326,7 @@ int main() {
                         float topY = std::min(s1.y, s2.y);
                         float botY = std::max(s1.y, s2.y);
 
-                        // Highlight selection rectangle + crisp corner handles
+                        // Подсветка рамки выделения и чёткие угловые маркеры
                         draw->AddRect(ImVec2(leftX - 2, topY - 2), ImVec2(rightX + 2, botY + 2),
                                       IM_COL32(255, 215, 0, 255), 2.0f, 0, 2.0f);
                         constexpr float hSz = 3.5f;
@@ -1336,7 +1336,7 @@ int main() {
                         draw->AddRectFilled(ImVec2(leftX - 2 - hSz, botY + 2 - hSz), ImVec2(leftX - 2 + hSz, botY + 2 + hSz), handleCol);
                         draw->AddRectFilled(ImVec2(rightX + 2 - hSz, botY + 2 - hSz), ImVec2(rightX + 2 + hSz, botY + 2 + hSz), handleCol);
 
-                        // Label above entity
+                        // Подпись над сущностью
                         std::string selTag = "Entity";
                         if (scene.HasComponent<Engine::TagComponent>(selectedEntity)) {
                             selTag = scene.GetComponent<Engine::TagComponent>(selectedEntity).Name;
@@ -1349,7 +1349,7 @@ int main() {
                                             IM_COL32(20, 20, 30, 220), 3.0f);
                         draw->AddText(ImVec2(leftX + 4, topY - bSz.y - 4), IM_COL32(255, 220, 80, 255), badgeTxt);
 
-                        // Symmetry Ghost (Across X = 0)
+                        // Силуэт симметрии (относительно оси X = 0)
                         if (showSymmetryPreview) {
                             glm::vec2 symPos = {-tc.Position.x, tc.Position.y};
                             ImVec2 gs1 = worldToScreen({symPos.x - hw, symPos.y + hh});
@@ -1391,7 +1391,7 @@ int main() {
                         ImGui::SetWindowFontScale(1.0f);
                     }
 
-                    // Clean dark translucent status badge at top-left of Viewport
+                    // Полупрозрачный тёмный бейдж статуса в левом верхнем углу вьюпорта
                     {
                         char coordBuf[280];
                         if (isHovered) {
@@ -1418,7 +1418,7 @@ int main() {
             ImGui::End();
             ImGui::PopStyleVar();
 
-            // Controls (Top-Right)
+            // Панель управления (верх-право)
             ImGui::SetNextWindowPos(ImVec2(workPos.x + pad + hierW + pad + viewW + pad, topY), ImGuiCond_Always);
             ImGui::SetNextWindowSize(ImVec2(ctrlW, topH), ImGuiCond_Always);
             ImGui::Begin("Controls", nullptr, staticWindowFlags);
@@ -1456,7 +1456,7 @@ int main() {
             }
             ImGui::End();
 
-            // Scene Hierarchy (Top-Left)
+            // Иерархия сцены (верх-лево)
             ImGui::SetNextWindowPos(ImVec2(workPos.x + pad, topY), ImGuiCond_Always);
             ImGui::SetNextWindowSize(ImVec2(hierW, topH), ImGuiCond_Always);
             ImGui::Begin("Scene Hierarchy", nullptr, staticWindowFlags);
@@ -1503,7 +1503,7 @@ int main() {
             }
             ImGui::End();
 
-            // Properties (Bottom-Right)
+            // Свойства объекта (низ-право)
             ImGui::SetNextWindowPos(ImVec2(workPos.x + pad + consW + pad, botY), ImGuiCond_Always);
             ImGui::SetNextWindowSize(ImVec2(propW, botH), ImGuiCond_Always);
             ImGui::Begin("Properties", nullptr, staticWindowFlags);
@@ -1514,7 +1514,7 @@ int main() {
                     if(ImGui::InputText("Name",buf,sizeof(buf))) tag.Name=buf;
                     ImGui::Separator();
 
-                    // Transform
+                    // Трансформация
                     if(scene.HasComponent<Engine::TransformComponent>(selectedEntity)){
                         if(ImGui::CollapsingHeader("Transform",ImGuiTreeNodeFlags_DefaultOpen)){
                             auto& tc=scene.GetComponent<Engine::TransformComponent>(selectedEntity);
@@ -1549,7 +1549,7 @@ int main() {
                         }
                     }
 
-                    // Sprite
+                    // Спрайт
                     if(scene.HasComponent<Engine::SpriteComponent>(selectedEntity)){
                         if(ImGui::CollapsingHeader("Sprite",ImGuiTreeNodeFlags_DefaultOpen)){
                             auto& sc=scene.GetComponent<Engine::SpriteComponent>(selectedEntity);
@@ -1557,7 +1557,7 @@ int main() {
                         }
                     }
 
-                    // Physics
+                    // Физика
                     if(scene.HasComponent<Engine::RigidBodyComponent>(selectedEntity)){
                         if(ImGui::CollapsingHeader("RigidBody (Physics)",ImGuiTreeNodeFlags_DefaultOpen)){
                             auto& rb=scene.GetComponent<Engine::RigidBodyComponent>(selectedEntity);
@@ -1576,7 +1576,7 @@ int main() {
                         }
                     }
 
-                    // Collectible
+                    // Собираемый предмет
                     if(scene.HasComponent<Engine::CollectibleComponent>(selectedEntity)){
                         if(ImGui::CollapsingHeader("Collectible",ImGuiTreeNodeFlags_DefaultOpen)){
                             auto& cc=scene.GetComponent<Engine::CollectibleComponent>(selectedEntity);
@@ -1586,7 +1586,7 @@ int main() {
                         }
                     }
 
-                    // Script
+                    // Скрипт
                     if(scene.HasComponent<Engine::NativeScriptComponent>(selectedEntity)){
                         if(ImGui::CollapsingHeader("Script",ImGuiTreeNodeFlags_DefaultOpen)){
                             auto& nsc=scene.GetComponent<Engine::NativeScriptComponent>(selectedEntity);
@@ -1640,7 +1640,7 @@ int main() {
             }
             ImGui::End();
 
-            // Console (Bottom-Left)
+            // Консоль (низ-лево)
             ImGui::SetNextWindowPos(ImVec2(workPos.x + pad, botY), ImGuiCond_Always);
             ImGui::SetNextWindowSize(ImVec2(consW, botH), ImGuiCond_Always);
             ImGui::Begin("Console", nullptr, staticWindowFlags);
@@ -1661,7 +1661,7 @@ int main() {
             }
             ImGui::End();
 
-            // Maps Manager Window
+            // Окно менеджера карт
             if (showMapsManagerWindow) {
                 ImGui::SetNextWindowPos(ImVec2(workPos.x + workSize.x * 0.5f, workPos.y + workSize.y * 0.5f),
                                         ImGuiCond_Always, ImVec2(0.5f, 0.5f));
@@ -1672,7 +1672,7 @@ int main() {
                     ImGui::Text("Saved Maps in 'assets/scenes/': %zu", availableMaps.size());
                     ImGui::Separator();
 
-                    // Left column: Map List
+                    // Левая колонка: список карт
                     ImGui::BeginChild("MapListPane", ImVec2(240, 220), true);
                     if (selectedMapIndex >= (int)availableMaps.size()) selectedMapIndex = (int)availableMaps.size() - 1;
                     if (selectedMapIndex < 0 && !availableMaps.empty()) selectedMapIndex = 0;
@@ -1695,7 +1695,7 @@ int main() {
 
                     ImGui::SameLine();
 
-                    // Right column: Map Details & Actions
+                    // Правая колонка: сведения о карте и действия
                     ImGui::BeginChild("MapDetailsPane", ImVec2(0, 220), false);
                     if (selectedMapIndex >= 0 && selectedMapIndex < (int)availableMaps.size()) {
                         const auto& selMap = availableMaps[selectedMapIndex];
@@ -1750,7 +1750,7 @@ int main() {
                     ImGui::EndChild();
 
                     ImGui::Separator();
-                    // Bottom: Quick Save Current As New Map
+                    // Низ окна: быстрое сохранение текущей сцены как новой карты
                     ImGui::Text("Save Current Scene as New Map:");
                     static char quickSaveBuf[64] = "MyNewLevel";
                     ImGui::SetNextItemWidth(180);
@@ -1767,7 +1767,7 @@ int main() {
                 }
             }
 
-            // Modal: Save Map As
+            // Модальное окно: сохранить карту как
             if (showSaveAsModal) {
                 ImGui::OpenPopup("Save Map As##Modal");
             }
@@ -1801,7 +1801,7 @@ int main() {
                 ImGui::EndPopup();
             }
 
-            // Modal: Rename Map
+            // Модальное окно: переименовать карту
             if (showRenameModal) {
                 ImGui::OpenPopup("Rename Map##Modal");
             }
@@ -1849,7 +1849,7 @@ int main() {
                 ImGui::EndPopup();
             }
 
-            // Modal: Delete Map Confirmation
+            // Модальное окно: подтверждение удаления карты
             if (showDeleteConfirmModal) {
                 ImGui::OpenPopup("Delete Map?##Modal");
             }

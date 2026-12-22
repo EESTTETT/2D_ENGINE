@@ -5,28 +5,28 @@
 
 namespace Engine {
 
-    /// @brief Saves and loads Scene data to/from JSON files.
+    /// @brief Сохраняет и загружает данные Scene в/из JSON-файлов.
     ///
-    /// Serialises every entity with its components:
+    /// Сериализует каждую сущность со всеми её компонентами:
     /// TagComponent, TransformComponent, SpriteComponent,
     /// RigidBodyComponent, CollectibleComponent.
     ///
-    /// Physics bodies are NOT serialised - they are re-created on load
-    /// by Scene::OnUpdate when it encounters uninitialised RigidBodyComponents.
+    /// Физические тела НЕ сериализуются — они пересоздаются после загрузки
+    /// в Scene::OnUpdate при обнаружении неинициализированных RigidBodyComponent.
     class SceneSerializer {
     public:
         SceneSerializer() = delete;
 
-        /// Register named texture assets for serialization
+        /// Зарегистрировать именованную текстуру для сериализации
         static void RegisterTexture(const std::string& name, Texture2D* texture);
         static Texture2D* GetTexture(const std::string& name);
         static std::string GetTextureName(const Texture2D* texture);
 
-        /// Save the entire scene to a JSON file.
+        /// Сохранить всю сцену в JSON-файл.
         static bool Save(const Scene& scene, const std::string& filepath);
 
-        /// Load a scene from a JSON file, replacing all existing entities.
-        /// Returns true on success.
+        /// Загрузить сцену из JSON-файла, заменив все текущие сущности.
+        /// Возвращает true при успешной загрузке.
         static bool Load(Scene& scene, const std::string& filepath);
     };
 

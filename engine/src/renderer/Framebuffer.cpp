@@ -18,18 +18,18 @@ namespace Engine {
     }
 
     void Framebuffer::Invalidate() {
-        // Clean up old resources if resizing
+        // Освобождаем старые ресурсы при изменении размера
         if (m_FBO) {
             glDeleteFramebuffers(1, &m_FBO);
             glDeleteTextures(1, &m_ColorAttachment);
             glDeleteRenderbuffers(1, &m_DepthAttachment);
         }
 
-        // Create FBO
+        // Создаём FBO (фреймбуфер)
         glGenFramebuffers(1, &m_FBO);
         glBindFramebuffer(GL_FRAMEBUFFER, m_FBO);
 
-        // Color attachment (texture)
+        // Цветовое вложение (текстура)
         glGenTextures(1, &m_ColorAttachment);
         glBindTexture(GL_TEXTURE_2D, m_ColorAttachment);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_Width, m_Height, 0,
@@ -39,7 +39,7 @@ namespace Engine {
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                                GL_TEXTURE_2D, m_ColorAttachment, 0);
 
-        // Depth+Stencil attachment (renderbuffer)
+        // Вложение глубины и трафарета (рендербуфер)
         glGenRenderbuffers(1, &m_DepthAttachment);
         glBindRenderbuffer(GL_RENDERBUFFER, m_DepthAttachment);
         glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, m_Width, m_Height);

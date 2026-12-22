@@ -8,7 +8,7 @@
 
 namespace Engine {
 
-    /// @brief Startup properties for the application window.
+    /// @brief Стартовые параметры окна приложения.
     struct WindowProps {
         std::string  Title;
         unsigned int Width;
@@ -20,17 +20,17 @@ namespace Engine {
             : Title(title), Width(width), Height(height) {}
     };
 
-    /// @brief RAII wrapper around sf::Window with OpenGL 3.3 Core context.
+    /// @brief RAII-обёртка над sf::Window с контекстом OpenGL 3.3 Core.
     ///
-    /// Creates the window, sets up OpenGL context settings, and loads
-    /// GL functions via GLAD.  The rendering surface is a plain OpenGL
-    /// framebuffer - no sfml-graphics dependency.
+    /// Создаёт окно, настраивает параметры контекста OpenGL и загружает
+    /// функции GL через GLAD. Поверхность рендеринга — чистый OpenGL
+    /// (без зависимости от sfml-graphics).
     class Window {
     public:
-        /// Construct and open the window immediately.
+        /// Создать и сразу открыть окно.
         explicit Window(const WindowProps& props = WindowProps());
 
-        /// Non-copyable, movable.
+        /// Некопируемый, но перемещаемый объект.
         Window(const Window&) = delete;
         Window& operator=(const Window&) = delete;
         Window(Window&&) noexcept = default;
@@ -38,19 +38,19 @@ namespace Engine {
 
         ~Window();
 
-        /// Swap buffers (call at the end of each frame).
+        /// Поменять буферы кадра (вызывать в конце каждого кадра).
         void OnUpdate();
 
-        /// Is the window still open?
+        /// Открыто ли ещё окно?
         bool IsOpen() const;
 
-        /// Close the window.
+        /// Закрыть окно.
         void Close();
 
-        /// Poll a single SFML event (SFML 3: returns std::optional).
+        /// Получить очередное событие SFML (в SFML 3 возвращается std::optional).
         std::optional<sf::Event> PollEvents();
 
-        /// @name Accessors
+        /// @name Геттеры
         /// @{
         unsigned int GetWidth()  const { return m_Data.Width;  }
         unsigned int GetHeight() const { return m_Data.Height; }

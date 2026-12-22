@@ -6,7 +6,7 @@
 
 namespace Engine {
 
-    // ANSI colour codes
+    // Коды цветов ANSI для терминала
     static constexpr const char* ANSI_RESET  = "\033[0m";
     static constexpr const char* ANSI_YELLOW = "\033[33m";
     static constexpr const char* ANSI_RED    = "\033[31m";
@@ -14,13 +14,13 @@ namespace Engine {
 
     bool Logger::s_Initialised = false;
 
-    // Init
+    // Инициализация
     void Logger::Init() {
         s_Initialised = true;
         std::printf("%s[LOG]%s Logger initialised.\n", ANSI_GREEN, ANSI_RESET);
     }
 
-    // Public wrappers
+    // Публичные обёртки
     void Logger::Info(const char* fmt, ...) {
         std::va_list args;
         va_start(args, fmt);
@@ -42,15 +42,15 @@ namespace Engine {
         va_end(args);
     }
 
-    // Core implementation
+    // Основная реализация логирования
     void Logger::Log(Level level, const char* fmt, std::va_list args) {
-        // Timestamp
+        // Метка времени
         std::time_t now = std::time(nullptr);
         std::tm*    ltm = std::localtime(&now);
         char timeBuf[20];
         std::strftime(timeBuf, sizeof(timeBuf), "%Y-%m-%d %H:%M:%S", ltm);
 
-        // Level tag + colour
+        // Тег уровня и цвет
         const char* colour = ANSI_RESET;
         const char* tag    = "INFO";
         switch (level) {
@@ -68,13 +68,13 @@ namespace Engine {
                 break;
         }
 
-        // Print prefix:  [TAG]  2025-05-11 15:36:00 :
+        // Печать префикса: [TAG]  2025-05-11 15:36:00 :
         std::printf("%s[%s]  %s : ", colour, tag, timeBuf);
 
-        // Print user message
+        // Печать сообщения пользователя
         std::vprintf(fmt, args);
 
-        // Reset colour and newline
+        // Сброс цвета и перенос строки
         std::printf("%s\n", ANSI_RESET);
     }
 
