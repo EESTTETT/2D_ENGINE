@@ -1,6 +1,6 @@
 # My2DEngine
 
-Собственный 2D игровой движок на **C++17** (OpenGL 3.3 Core, SFML 3, Box2D v3, GLM, Dear ImGui) с редактором уровней
+Собственный 2D игровой движок на **C++** (OpenGL 3.3 Core, SFML 3, Box2D v3, GLM, Dear ImGui) с редактором уровней
 
 ## Скриншоты
 
