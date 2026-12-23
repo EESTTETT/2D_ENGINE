@@ -10,17 +10,19 @@
 
 namespace Engine {
 
-    /// @brief Помечает сущность как собираемый предмет (монета, кристалл и т. д.).
+    // компонент монетки
     struct CollectibleComponent {
-        int   ScoreValue = 10;
-        float BobSpeed   = 3.0f;    // скорость вертикального покачивания
-        float BobAmount  = 0.15f;   // амплитуда вертикального покачивания
-        float Timer      = 0.0f;
-        float BaseY      = 0.0f;    // исходная координата Y
-        bool  Collected  = false;
+        int   ScoreValue = 10;      // сколько очков дает монета
+        float BobSpeed   = 3.0f;    // частота плавного покачивания вверх-вниз
+        float BobAmount  = 0.15f;   // высота покачивания относительно центра
+        float Timer      = 0.0f;    // накопитель времени для синусоиды
+        float BaseY      = 0.0f;    // начальная высота Y, вркруг которой качается монета
+        bool  Collected  = false;   // подобрана ли уже эта монета
     };
 
-    /// @brief Отслеживает состояние игры: счёт, монеты, победа/поражение.
+
+
+    // текущее состояние игровой сессии (очки, счетчик монет, таймер и флаги победы/проигрыша)
     struct GameState {
         int   Score       = 0;
         int   TotalCoins  = 0;
@@ -29,16 +31,19 @@ namespace Engine {
         bool  Won         = false;
         float GameTime    = 0.0f;
 
+        // обнуляет прогресс перед новым запуском уровня
         void Reset() {
             Score = 0; Collected = 0;
             GameOver = false; Won = false; GameTime = 0.0f;
         }
     };
 
-    /// @brief Игровые системы: анимация монет, проверка подбора, подсчёт очков.
+    
+
+    // игровые системы для анимации и сбора монет
     class GameSystems {
     public:
-        /// Анимация собираемых предметов (покачивание вверх/вниз и вращение).
+        // каждый кадр покачивает несобранные монеты по синусоиде и вращает их
         static void UpdateCollectibles(Scene& scene, float dt) {
             scene.Each<CollectibleComponent>([&](uint32_t id, CollectibleComponent& cc) {
                 if (cc.Collected) return;
@@ -48,12 +53,12 @@ namespace Engine {
                 auto& tc = scene.GetComponent<TransformComponent>(id);
                 tc.Position.y = cc.BaseY + std::sin(cc.Timer * cc.BobSpeed) * cc.BobAmount;
 
-                // Вращение монеты
+                // плавное вращение монеты со скоростью 90 градусов в секунду
                 tc.Rotation += 90.0f * dt;
             });
         }
 
-        /// Проверить, достаточно ли близко игрок для подбора монет.
+        // проверяет расстояние от игрока до каждой монеты и засчитывает подбор
         static void CheckCollection(Scene& scene, uint32_t playerId,
                                      GameState& state, AudioManager* audio = nullptr) {
             if (!scene.HasComponent<TransformComponent>(playerId)) return;
@@ -64,21 +69,22 @@ namespace Engine {
                 if (!scene.HasComponent<TransformComponent>(id)) return;
                 auto& coinTC = scene.GetComponent<TransformComponent>(id);
 
+                // glm::length считает длину вектора разности, то есть расстояние между центрами
                 float dist = glm::length(playerTC.Position - coinTC.Position);
                 if (dist < 0.8f) {
                     cc.Collected = true;
                     state.Score += cc.ScoreValue;
                     state.Collected++;
 
-                    // Скрыть монету
+                    // делаем спрайт монеты полностью прозрачным (альфа = 0)
                     if (scene.HasComponent<SpriteComponent>(id)) {
                         scene.GetComponent<SpriteComponent>(id).Color.a = 0.0f;
                     }
 
-                    // Воспроизвести звук подбора
+                    // включаем звуковой эффект сбора монеты
                     if (audio) audio->PlaySound("collect");
 
-                    // Проверить условие победы
+                    // если собрали все монеты на карте, фиксируем победу
                     if (state.Collected >= state.TotalCoins) {
                         state.Won = true;
                         state.GameOver = true;
@@ -87,7 +93,7 @@ namespace Engine {
             });
         }
 
-        /// Подсчитать общее количество несобранных предметов на сцене.
+        // считает количество всех активных монет на сцене
         static int CountCollectibles(Scene& scene) {
             int count = 0;
             scene.Each<CollectibleComponent>([&](uint32_t, CollectibleComponent& cc) {

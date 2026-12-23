@@ -1,6 +1,10 @@
 # Game executable
 add_executable(game
     src/main.cpp
+    src/EditorApp.cpp
+    src/EditorViewport.cpp
+    src/EditorPanels.cpp
+    src/MapManager.cpp
 )
 
 target_link_libraries(game PRIVATE

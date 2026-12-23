@@ -11,7 +11,7 @@ namespace Engine {
 
     sf::Window* ImGuiLayer::s_Window = nullptr;
 
-    // Преобразование кодов клавиш SFML 3 в клавиши ImGui
+    // сопоставляет клавиши SFML 3 с внутренними кодами ImGuiKey для навигации и горячих клавиш в полях ввода
     static ImGuiKey SFMLKeyToImGui(sf::Keyboard::Key key) {
         using K = sf::Keyboard::Key;
         switch (key) {
@@ -46,16 +46,18 @@ namespace Engine {
     void ImGuiLayer::Init(sf::Window& window) {
         s_Window = &window;
 
+        // проверяем совпадение версии заголовков ImGui и создаем глобальный контекст интерфейса
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
         ImGuiIO& io = ImGui::GetIO();
-        io.IniFilename = nullptr; // Фиксированная раскладка окон, сохранение в ini не требуется
+        // отключаем создание файла imgui.ini, так как панели редактора имеют фиксированную раскладку
+        io.IniFilename = nullptr;
 
-        // Размер области отображения
+        // передаем начальные размеры окна в ImGui
         auto size = window.getSize();
         io.DisplaySize = ImVec2(static_cast<float>(size.x), static_cast<float>(size.y));
 
-        // Современная тёмная тема редактора
+        // настраиваем скругления, отступы и цветовую палитру темной темы редактора
         ImGui::StyleColorsDark();
         ImGuiStyle& style = ImGui::GetStyle();
         style.WindowRounding    = 6.0f;
@@ -92,7 +94,7 @@ namespace Engine {
         c[ImGuiCol_SliderGrabActive]   = ImVec4(0.45f, 0.68f, 0.95f, 1.00f);
         c[ImGuiCol_CheckMark]          = ImVec4(0.42f, 0.72f, 0.98f, 1.00f);
 
-        // Инициализация рендер-бэкенда OpenGL3 (ввод обрабатываем сами)
+        // инициализируем официальный рендер-бэкенд ImGui для шейдеров GLSL версии 330
         ImGui_ImplOpenGL3_Init("#version 330");
 
         LOG_INFO("ImGuiLayer initialised.");
@@ -105,10 +107,11 @@ namespace Engine {
         LOG_INFO("ImGuiLayer shut down.");
     }
 
+    // прокидывает события окна из SFML напрямую в систему ввода ImGuiIO
     void ImGuiLayer::ProcessEvent(const sf::Event& event) {
         ImGuiIO& io = ImGui::GetIO();
 
-        // Кнопки мыши
+        // нажатие и отпускание кнопок мыши
         if (const auto* mb = event.getIf<sf::Event::MouseButtonPressed>()) {
             int button = static_cast<int>(mb->button);
             if (button >= 0 && button < 5)
@@ -120,22 +123,21 @@ namespace Engine {
                 io.AddMouseButtonEvent(button, false);
         }
 
-        // Колесо прокрутки мыши
+        // прокрутка колеса мыши
         if (const auto* ms = event.getIf<sf::Event::MouseWheelScrolled>()) {
             io.AddMouseWheelEvent(0.0f, ms->delta);
         }
 
-        // Движение мыши
+        // перемещение курсора мыши
         if (const auto* mm = event.getIf<sf::Event::MouseMoved>()) {
             io.AddMousePosEvent(static_cast<float>(mm->position.x),
                                 static_cast<float>(mm->position.y));
         }
 
-        // Нажатие/отпускание клавиш
+        // нажатия клавиш и модификаторов (Ctrl, Shift, Alt, Cmd)
         if (const auto* kp = event.getIf<sf::Event::KeyPressed>()) {
             ImGuiKey imk = SFMLKeyToImGui(kp->code);
             if (imk != ImGuiKey_None) io.AddKeyEvent(imk, true);
-            // Клавиши-модификаторы
             io.AddKeyEvent(ImGuiMod_Ctrl,  kp->control);
             io.AddKeyEvent(ImGuiMod_Shift, kp->shift);
             io.AddKeyEvent(ImGuiMod_Alt,   kp->alt);
@@ -146,23 +148,24 @@ namespace Engine {
             if (imk != ImGuiKey_None) io.AddKeyEvent(imk, false);
         }
 
-        // Ввод текста
+        // посимвольный ввод текста для полей ImGui::InputText
         if (const auto* ti = event.getIf<sf::Event::TextEntered>()) {
             if (ti->unicode > 0 && ti->unicode < 0x10000)
                 io.AddInputCharacter(ti->unicode);
         }
     }
 
+    // подготавливает ImGui к построению виджетов в новом кадре
     void ImGuiLayer::Begin() {
         ImGuiIO& io = ImGui::GetIO();
 
-        // Обновляем размер отображения (на случай изменения размера окна)
+        // синхронизируем размер холста ImGui с актуальным размером окна
         if (s_Window) {
             auto size = s_Window->getSize();
             io.DisplaySize = ImVec2(static_cast<float>(size.x), static_cast<float>(size.y));
         }
 
-        // Вычисляем время кадра (delta time)
+        // замеряем время с прошлого кадра для анимаций курсора и скролла в ImGui
         static sf::Clock clock;
         io.DeltaTime = clock.restart().asSeconds();
         if (io.DeltaTime <= 0.0f) io.DeltaTime = 1.0f / 60.0f;
@@ -171,6 +174,7 @@ namespace Engine {
         ImGui::NewFrame();
     }
 
+    // компилирует списки вершин всех окон ImGui и рисует их поверх экрана через OpenGL
     void ImGuiLayer::End() {
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -184,4 +188,4 @@ namespace Engine {
         return ImGui::GetIO().WantCaptureMouse;
     }
 
-} // namespace Engine
+}

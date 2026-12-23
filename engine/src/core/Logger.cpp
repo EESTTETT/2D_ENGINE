@@ -6,27 +6,30 @@
 
 namespace Engine {
 
-    // Коды цветов ANSI для терминала
+    // управляющие ANSI-коды для окраски текста в консоли
     static constexpr const char* ANSI_RESET  = "\033[0m";
     static constexpr const char* ANSI_YELLOW = "\033[33m";
     static constexpr const char* ANSI_RED    = "\033[31m";
     static constexpr const char* ANSI_GREEN  = "\033[32m";
 
-    bool Logger::s_Initialised = false;
 
-    // Инициализация
+
+    // стартовая инициализация логгера
     void Logger::Init() {
-        s_Initialised = true;
         std::printf("%s[LOG]%s Logger initialised.\n", ANSI_GREEN, ANSI_RESET);
     }
 
-    // Публичные обёртки
+
+
+    // методы с переменным числом аргументов (...): va_start и va_end собирают аргументы в список va_list
     void Logger::Info(const char* fmt, ...) {
         std::va_list args;
         va_start(args, fmt);
         Log(Level::Info, fmt, args);
         va_end(args);
     }
+
+
 
     void Logger::Warn(const char* fmt, ...) {
         std::va_list args;
@@ -35,6 +38,8 @@ namespace Engine {
         va_end(args);
     }
 
+
+
     void Logger::Error(const char* fmt, ...) {
         std::va_list args;
         va_start(args, fmt);
@@ -42,15 +47,17 @@ namespace Engine {
         va_end(args);
     }
 
-    // Основная реализация логирования
+
+
+    // печатает текущую дату, время, уровень важности и само сообщение в стандартный вывод
     void Logger::Log(Level level, const char* fmt, std::va_list args) {
-        // Метка времени
+        // берем системное время и форматируем его в строку вида ГГГГ-ММ-ДД ЧЧ:ММ:СС
         std::time_t now = std::time(nullptr);
         std::tm*    ltm = std::localtime(&now);
         char timeBuf[20];
         std::strftime(timeBuf, sizeof(timeBuf), "%Y-%m-%d %H:%M:%S", ltm);
 
-        // Тег уровня и цвет
+        // подбираем цвет и текстовый тег под уровень сообщения
         const char* colour = ANSI_RESET;
         const char* tag    = "INFO";
         switch (level) {
@@ -68,14 +75,14 @@ namespace Engine {
                 break;
         }
 
-        // Печать префикса: [TAG]  2025-05-11 15:36:00 :
+        // выводим цветную шапку сообщения
         std::printf("%s[%s]  %s : ", colour, tag, timeBuf);
 
-        // Печать сообщения пользователя
+        // vprintf работает как printf, но принимает уже собранный список аргументов va_list
         std::vprintf(fmt, args);
 
-        // Сброс цвета и перенос строки
+        // сбрасываем цвет обратно на стандартный и переводим строку
         std::printf("%s\n", ANSI_RESET);
     }
 
-} // namespace Engine
+}

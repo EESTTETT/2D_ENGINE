@@ -7,12 +7,7 @@
 
 namespace Engine {
 
-    /// @brief Компилирует и линкует шейдерную программу GLSL из файлов на диске.
-    ///
-    /// Использование:
-    ///   Shader shader("assets/shaders/sprite.vert", "assets/shaders/sprite.frag");
-    ///   shader.Bind();
-    ///   shader.SetMat4("u_ViewProjection", camera.GetVP());
+    // загружает, компилирует и объединяет вершинный и фрагментный шейдеры OpenGL
     class Shader {
     public:
         Shader(const std::string& vertexPath, const std::string& fragmentPath);
@@ -21,10 +16,11 @@ namespace Engine {
         Shader(const Shader&) = delete;
         Shader& operator=(const Shader&) = delete;
 
+        // делает эту шейдерную программу активной для последующей отрисовки
         void Bind()   const;
         void Unbind() const;
 
-        // Установка uniform-переменных
+        // методы передачи константных параметров (uniform) из C++ программы внутрь шейдера на видеокарте
         void SetInt  (const std::string& name, int value)              const;
         void SetFloat(const std::string& name, float value)            const;
         void SetVec2 (const std::string& name, const glm::vec2& v)    const;
@@ -34,12 +30,16 @@ namespace Engine {
 
         uint32_t GetID() const { return m_RendererID; }
 
+
+
+
+
     private:
-        uint32_t m_RendererID = 0;
+        uint32_t m_RendererID = 0; // ID слинкованной шейдерной программы в OpenGL
 
         static std::string  ReadFile(const std::string& path);
         static uint32_t     CompileShader(uint32_t type, const std::string& source);
         int                 GetUniformLocation(const std::string& name) const;
     };
 
-} // namespace Engine
+} 

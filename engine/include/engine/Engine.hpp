@@ -1,11 +1,13 @@
 #pragma once
 
-// Ядро
+// общий заголовочный файл движка, подключает сразу все подсистемы
+
+// ядро: логирование, окно и ввод
 #include "engine/core/Logger.hpp"
 #include "engine/core/Window.hpp"
 #include "engine/core/Input.hpp"
 
-// Рендерер
+// рендерер: шейдеры, буферы, текстуры, камера, батчинг и фреймбуфер
 #include "engine/renderer/Shader.hpp"
 #include "engine/renderer/Buffer.hpp"
 #include "engine/renderer/Texture2D.hpp"
@@ -13,13 +15,13 @@
 #include "engine/renderer/Renderer2D.hpp"
 #include "engine/renderer/Framebuffer.hpp"
 
-// Аудио
+// звук
 #include "engine/audio/AudioManager.hpp"
 
-// Физика
+// физический мир Box2D
 #include "engine/physics/PhysicsWorld.hpp"
 
-// ECS (Entity-Component-System)
+// архитектура сущностей и компонентов (ECS)
 #include "engine/ecs/Components.hpp"
 #include "engine/ecs/Entity.hpp"
 #include "engine/ecs/ScriptableEntity.hpp"

@@ -4,36 +4,27 @@
 
 namespace Engine {
 
-    /// @brief Базовый класс для скриптов поведения сущностей (нативный C++).
-    ///
-    /// Унаследуйтесь от него и переопределите виртуальные методы для добавления
-    /// собственной логики. Хэндл Entity даёт доступ ко всем компонентам
-    /// через GetComponent<T>().
-    ///
-    /// Пример:
-    ///   class PlayerController : public ScriptableEntity {
-    ///       void OnUpdate(float dt) override {
-    ///           auto& tc = GetComponent<TransformComponent>();
-    ///           tc.Position.x += speed * dt;
-    ///       }
-    ///   };
+    // базовый класс для пользовательских C++ скриптов поведения
     class ScriptableEntity {
     public:
         virtual ~ScriptableEntity() = default;
 
-        /// Вызывается один раз при первом прикреплении и инициализации скрипта.
+        // вызывается один раз при создании экземпляра скрипта
         virtual void OnCreate() {}
 
-        /// Вызывается каждый кадр с шагом времени dt.
+        // вызывается каждый кадр, когда физика и игра не стоят на паузе
         virtual void OnUpdate(float dt) {}
 
-        /// Вызывается при уничтожении сущности.
+        // вызывается перед удалением сущности со сцены
         virtual void OnDestroy() {}
 
-        /// Доступ к компоненту сущности, к которой привязан этот скрипт.
+
+
+        // шаблон для удобного получения любого компонента своей сущности прямо внутри скрипта
         template <typename T>
         T& GetComponent() { return m_Entity.GetComponent<T>(); }
 
+        // шаблон проверки наличия компонента T у своей сущности
         template <typename T>
         bool HasComponent() const { return m_Entity.HasComponent<T>(); }
 
@@ -41,21 +32,18 @@ namespace Engine {
 
     private:
         Entity m_Entity;
-        friend class Scene;  // Scene устанавливает m_Entity
+        friend class Scene;  // дает классу Scene доступ к приватному полю m_Entity
     };
 
-    /// @brief Компонент, прикрепляющий нативный C++-скрипт к сущности.
-    ///
-    /// Использование:
-    ///   entity.AddComponent<NativeScriptComponent>().Bind<PlayerController>();
+    // компонент, который привязывает класс C++ скрипта к сущности в ECS
     struct NativeScriptComponent {
-        ScriptableEntity* Instance = nullptr;
+        ScriptableEntity* Instance = nullptr; // созданный объект скрипта в куче
 
-        // Указатели на функции создания и уничтожения экземпляра скрипта
+        // указатели на функции создания и удаления объекта скрипта (отложенная фабрика)
         ScriptableEntity* (*CreateFunc)()  = nullptr;
         void (*DestroyFunc)(NativeScriptComponent*) = nullptr;
 
-        /// Привязать класс скрипта к этому компоненту.
+        // шаблон запоминает, как создать конкретный класс скрипта T (например PlayerController) через new T()
         template <typename T>
         void Bind() {
             CreateFunc = []() -> ScriptableEntity* { return new T(); };
@@ -65,6 +53,7 @@ namespace Engine {
             };
         }
 
+        // деструктор автоматически очищает память скрипта при удалении компонента
         ~NativeScriptComponent() {
             if (Instance) {
                 Instance->OnDestroy();

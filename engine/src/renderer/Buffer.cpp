@@ -5,7 +5,7 @@
 
 namespace Engine {
 
-    // Вспомогательные функции для ShaderDataType
+    // сколько байт занимает каждый тип атрибута (float и int по 4 байта, bool 1 байт)
     uint32_t ShaderDataTypeSize(ShaderDataType type) {
         switch (type) {
             case ShaderDataType::Float:  return 4;
@@ -21,6 +21,7 @@ namespace Engine {
         }
     }
 
+    // из скольких скалярных значений состоит атрибут (нужно для glVertexAttribPointer)
     uint32_t ShaderDataTypeComponentCount(ShaderDataType type) {
         switch (type) {
             case ShaderDataType::Float:  return 1;
@@ -36,18 +37,17 @@ namespace Engine {
         }
     }
 
-    // Элемент разметки буфера (BufferElement)
     BufferElement::BufferElement(ShaderDataType type, const std::string& name, bool normalized)
         : Name(name), Type(type), Size(ShaderDataTypeSize(type)), Offset(0), Normalized(normalized)
     {}
 
-    // Разметка буфера (BufferLayout)
     BufferLayout::BufferLayout(std::initializer_list<BufferElement> elements)
         : m_Elements(elements)
     {
         CalculateOffsetsAndStride();
     }
 
+    // последовательно вычисляет байтовое смещение каждого поля внутри вершины и общий размер одной вершины m_Stride
     void BufferLayout::CalculateOffsetsAndStride() {
         uint32_t offset = 0;
         m_Stride = 0;
@@ -58,7 +58,8 @@ namespace Engine {
         m_Stride = offset;
     }
 
-    // Вершинный буфер (VBO)
+    // выделяет вершинный буфер VBO на видеокарте:
+    // GL_STATIC_DRAW если данные переданы сразу, или GL_DYNAMIC_DRAW если буфер будем перезаписывать каждый кадр
     VertexBuffer::VertexBuffer(const void* data, uint32_t size) {
         glGenBuffers(1, &m_RendererID);
         glBindBuffer(GL_ARRAY_BUFFER, m_RendererID);
@@ -72,7 +73,7 @@ namespace Engine {
     void VertexBuffer::Bind()   const { glBindBuffer(GL_ARRAY_BUFFER, m_RendererID); }
     void VertexBuffer::Unbind() const { glBindBuffer(GL_ARRAY_BUFFER, 0); }
 
-    // Индексный буфер (EBO)
+    // создает индексный буфер EBO и один раз загружает массив индексов треугольников в память GPU
     IndexBuffer::IndexBuffer(const uint32_t* indices, uint32_t count)
         : m_Count(count)
     {
@@ -88,7 +89,7 @@ namespace Engine {
     void IndexBuffer::Bind()   const { glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_RendererID); }
     void IndexBuffer::Unbind() const { glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); }
 
-    // Массив вершин (VAO)
+    // создает объект VAO в OpenGL, который будет хранить настройки всех атрибутов вершин
     VertexArray::VertexArray() {
         glGenVertexArrays(1, &m_RendererID);
     }
@@ -100,6 +101,7 @@ namespace Engine {
     void VertexArray::Bind()   const { glBindVertexArray(m_RendererID); }
     void VertexArray::Unbind() const { glBindVertexArray(0); }
 
+    // переводит наш внутренний тип ShaderDataType в базовую константу типа OpenGL
     static GLenum ShaderDataTypeToOpenGLBaseType(ShaderDataType type) {
         switch (type) {
             case ShaderDataType::Float:
@@ -115,13 +117,16 @@ namespace Engine {
         }
     }
 
+    // объясняет OpenGL, как именно читать поля вершины (позицию, UV, цвет, индекс текстуры) из сырого байтового буфера VBO
     void VertexArray::AddVertexBuffer(const std::shared_ptr<VertexBuffer>& vbo) {
         glBindVertexArray(m_RendererID);
         vbo->Bind();
 
         const auto& layout = vbo->GetLayout();
         for (const auto& element : layout) {
+            // включаем слот вершинного атрибута (соответствует layout(location = ...) в шейдере)
             glEnableVertexAttribArray(m_VertexBufferIndex);
+            // указываем число компонентов, тип, шаг между соседними вершинами (stride) и смещение поля от начала вершины
             glVertexAttribPointer(
                 m_VertexBufferIndex,
                 static_cast<GLint>(ShaderDataTypeComponentCount(element.Type)),
@@ -136,10 +141,11 @@ namespace Engine {
         m_VertexBuffers.push_back(vbo);
     }
 
+    // закрепляет индексный буфер EBO за текущим активным VAO
     void VertexArray::SetIndexBuffer(const std::shared_ptr<IndexBuffer>& ebo) {
         glBindVertexArray(m_RendererID);
         ebo->Bind();
         m_IndexBuffer = ebo;
     }
 
-} // namespace Engine
+} 

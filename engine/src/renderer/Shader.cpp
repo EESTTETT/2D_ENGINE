@@ -9,7 +9,7 @@
 
 namespace Engine {
 
-    // Чтение текстового файла в строку
+    // полностью считывает исходный текст GLSL шейдера из файла в одну строку std::string
     std::string Shader::ReadFile(const std::string& path) {
         std::ifstream file(path, std::ios::in);
         if (!file.is_open()) {
@@ -21,13 +21,14 @@ namespace Engine {
         return ss.str();
     }
 
-    // Компиляция одного этапа шейдера
+    // отправляет текст одного шейдера (вершинного или фрагментного) в драйвер OpenGL и компилирует его на GPU
     uint32_t Shader::CompileShader(uint32_t type, const std::string& source) {
         uint32_t id = glCreateShader(type);
         const char* src = source.c_str();
         glShaderSource(id, 1, &src, nullptr);
         glCompileShader(id);
 
+        // проверяем статус компиляции и выводим текст ошибки GLSL, если в шейдере опечатка
         int success = 0;
         glGetShaderiv(id, GL_COMPILE_STATUS, &success);
         if (!success) {
@@ -41,7 +42,7 @@ namespace Engine {
         return id;
     }
 
-    // Конструктор: читает, компилирует и линкует шейдерную программу
+    // читает оба файла шейдеров, компилирует их и склеивает (линкует) в единую программу видеокарты
     Shader::Shader(const std::string& vertexPath, const std::string& fragmentPath) {
         std::string vertSrc = ReadFile(vertexPath);
         std::string fragSrc = ReadFile(fragmentPath);
@@ -54,6 +55,7 @@ namespace Engine {
         glAttachShader(m_RendererID, frag);
         glLinkProgram(m_RendererID);
 
+        // проверяем успешность линковки обоих этапов шейдера между собой
         int success = 0;
         glGetProgramiv(m_RendererID, GL_LINK_STATUS, &success);
         if (!success) {
@@ -64,6 +66,7 @@ namespace Engine {
             LOG_INFO("Shader linked: %s + %s", vertexPath.c_str(), fragmentPath.c_str());
         }
 
+        // после линковки промежуточные объекты отдельных этапов больше не нужны
         glDeleteShader(vert);
         glDeleteShader(frag);
     }
@@ -72,10 +75,11 @@ namespace Engine {
         glDeleteProgram(m_RendererID);
     }
 
+    // glUseProgram включает эту шейдерную программу для всех последующих вызовов отрисовки
     void Shader::Bind()   const { glUseProgram(m_RendererID); }
     void Shader::Unbind() const { glUseProgram(0); }
 
-    // Вспомогательные методы для uniform-переменных
+    // запрашивает у OpenGL числовой индекс uniform-переменной в шейдере по ее строковому имени
     int Shader::GetUniformLocation(const std::string& name) const {
         int loc = glGetUniformLocation(m_RendererID, name.c_str());
         if (loc == -1) {
@@ -84,6 +88,7 @@ namespace Engine {
         return loc;
     }
 
+    // передача чисел, векторов и матриц 4x4 в шейдер (glm::value_ptr дает сырой указатель на float-элементы)
     void Shader::SetInt  (const std::string& n, int v)              const { glUniform1i (GetUniformLocation(n), v); }
     void Shader::SetFloat(const std::string& n, float v)            const { glUniform1f (GetUniformLocation(n), v); }
     void Shader::SetVec2 (const std::string& n, const glm::vec2& v) const { glUniform2fv(GetUniformLocation(n), 1, glm::value_ptr(v)); }
@@ -91,4 +96,4 @@ namespace Engine {
     void Shader::SetVec4 (const std::string& n, const glm::vec4& v) const { glUniform4fv(GetUniformLocation(n), 1, glm::value_ptr(v)); }
     void Shader::SetMat4 (const std::string& n, const glm::mat4& m) const { glUniformMatrix4fv(GetUniformLocation(n), 1, GL_FALSE, glm::value_ptr(m)); }
 
-} // namespace Engine
+}

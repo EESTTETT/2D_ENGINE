@@ -8,29 +8,29 @@
 
 namespace Engine {
 
-    /// @brief Стартовые параметры окна приложения.
+
+
+    // настройки окна при запуске (заголовок и размеры в пикселях)
     struct WindowProps {
         std::string  Title;
         unsigned int Width;
         unsigned int Height;
 
         WindowProps(const std::string& title  = "My2DEngine",
-                    unsigned int       width  = 1280,
-                    unsigned int       height = 720)
+                    unsigned int width  = 1280,
+                    unsigned int height = 720)
             : Title(title), Width(width), Height(height) {}
     };
 
-    /// @brief RAII-обёртка над sf::Window с контекстом OpenGL 3.3 Core.
-    ///
-    /// Создаёт окно, настраивает параметры контекста OpenGL и загружает
-    /// функции GL через GLAD. Поверхность рендеринга — чистый OpenGL
-    /// (без зависимости от sfml-graphics).
+
+
+    // обертка над окном SFML с инициализацией контекста OpenGL Core и GLAD
     class Window {
     public:
-        /// Создать и сразу открыть окно.
+        // создает и открывает окно с нужными параметрами
         explicit Window(const WindowProps& props = WindowProps());
 
-        /// Некопируемый, но перемещаемый объект.
+        // запрещаем копировать окно, но разрешаем перемещать его в памяти
         Window(const Window&) = delete;
         Window& operator=(const Window&) = delete;
         Window(Window&&) noexcept = default;
@@ -38,24 +38,22 @@ namespace Engine {
 
         ~Window();
 
-        /// Поменять буферы кадра (вызывать в конце каждого кадра).
+        // выводит нарисованный кадр на экран (вызывается в конце каждого витка цикла)
         void OnUpdate();
 
-        /// Открыто ли ещё окно?
+        // проверяет, не закрыл ли пользователь окно
         bool IsOpen() const;
 
-        /// Закрыть окно.
+        // принудительно закрывает окно
         void Close();
 
-        /// Получить очередное событие SFML (в SFML 3 возвращается std::optional).
+        // забирает очередное событие из очереди ОС (в SFML возвращает std::optional)
         std::optional<sf::Event> PollEvents();
 
-        /// @name Геттеры
-        /// @{
+        // геттеры размеров и ссылки на нативное окно SFML
         unsigned int GetWidth()  const { return m_Data.Width;  }
         unsigned int GetHeight() const { return m_Data.Height; }
         sf::Window&  GetNativeWindow() const { return *m_Window; }
-        /// @}
 
     private:
         struct WindowData {
@@ -64,8 +62,9 @@ namespace Engine {
             unsigned int Height = 0;
         };
 
+        // умный указатель автоматически удалит sf::Window при уничтожении класса Window
         std::unique_ptr<sf::Window> m_Window;
         WindowData                  m_Data;
     };
 
-} // namespace Engine
+}

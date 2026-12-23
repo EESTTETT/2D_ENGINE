@@ -4,19 +4,16 @@
 
 namespace Engine {
 
-    /// @brief 2D ортографическая камера для видов сверху и сбоку.
-    ///
-    /// Хранит матрицы вида (View) и проекции (Projection); итоговая матрица VP
-    /// передаётся в шейдеры как `u_ViewProjection`.
+    // ортографическая 2D-камера: переводит мировые координаты объектов в экранные
     class Camera2D {
     public:
-        /// Создать камеру с ортографической областью видимости (в мировых единицах).
+        // задает границы видимой области мира (слева, справа, снизу, сверху)
         Camera2D(float left, float right, float bottom, float top);
 
-        /// Обновить проекцию (например, при изменении размера окна).
+        // обновляет пропорции области видимости при изменении размеров окна или вьюпорта
         void SetProjection(float left, float right, float bottom, float top);
 
-        // Трансформация
+        // позиция, поворот и масштаб (зум) камеры
         const glm::vec3& GetPosition() const { return m_Position; }
         void  SetPosition(const glm::vec3& pos);
 
@@ -26,12 +23,19 @@ namespace Engine {
         float GetZoom() const { return m_Zoom; }
         void  SetZoom(float zoom);
 
-        // Матрицы
+
+
+        // готовые матрицы для передачи в вершинный шейдер и для перевода координат мыши
         const glm::mat4& GetProjectionMatrix()     const { return m_Projection; }
         const glm::mat4& GetViewMatrix()           const { return m_View;       }
         const glm::mat4& GetViewProjectionMatrix()  const { return m_ViewProjection; }
 
+
+
+
+
     private:
+        // пересчитывает матрицу вида и общую матрицу ViewProjection после любого сдвига или зума
         void RecalculateViewMatrix();
 
         glm::mat4 m_Projection{1.0f};
@@ -39,8 +43,8 @@ namespace Engine {
         glm::mat4 m_ViewProjection{1.0f};
 
         glm::vec3 m_Position = {0.0f, 0.0f, 0.0f};
-        float     m_Rotation = 0.0f;   // градусы
-        float     m_Zoom     = 1.0f;
+        float     m_Rotation = 0.0f;   // угол наклона камеры в градусах
+        float     m_Zoom     = 1.0f;   // коэффициент приближения (1.0 = стандартный масштаб)
     };
 
-} // namespace Engine
+}

@@ -5,40 +5,34 @@
 
 namespace Engine {
 
-    /// @brief Простой статический логгер с цветным выводом в терминал (ANSI).
-    ///
-    /// Использование:
-    ///   Engine::Logger::Init();
-    ///   LOG_INFO("Window created: %dx%d", width, height);
-    ///   LOG_WARN("Texture not found: %s", path);
-    ///   LOG_ERROR("Failed to initialise GLAD!");
+    // статический логгер для цветного вывода сообщений со временем в терминал
     class Logger {
     public:
         Logger() = delete;
 
-        /// Инициализировать логгер (вызывается один раз при запуске).
+        // включает логгер один раз при запуске программы
         static void Init();
 
-        /// Вывести информационное сообщение (белый/стандартный цвет).
+        // обычное информационное сообщение 
         static void Info(const char* fmt, ...);
 
-        /// Вывести предупреждение (жёлтый цвет).
+        // предупреждение желтым цветом
         static void Warn(const char* fmt, ...);
 
-        /// Вывести сообщение об ошибке (красный цвет).
+        // сообщение об ошибке красным цветом
         static void Error(const char* fmt, ...);
 
     private:
-        /// Общая реализация, используемая методами Info / Warn / Error.
+        // уровни важности
         enum class Level { Info, Warn, Error };
+        
+        // общая внутренняя функция форматирования и печати строки
         static void Log(Level level, const char* fmt, std::va_list args);
-
-        static bool s_Initialised;
     };
 
-} // namespace Engine
+}
 
-// Удобные макросы для логирования
+// короткие макросы, чтобы удобно писать LOG_INFO(...) в любом месте кода
 #define LOG_INFO(...)  ::Engine::Logger::Info(__VA_ARGS__)
 #define LOG_WARN(...)  ::Engine::Logger::Warn(__VA_ARGS__)
 #define LOG_ERROR(...) ::Engine::Logger::Error(__VA_ARGS__)

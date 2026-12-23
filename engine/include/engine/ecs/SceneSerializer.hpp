@@ -5,29 +5,22 @@
 
 namespace Engine {
 
-    /// @brief Сохраняет и загружает данные Scene в/из JSON-файлов.
-    ///
-    /// Сериализует каждую сущность со всеми её компонентами:
-    /// TagComponent, TransformComponent, SpriteComponent,
-    /// RigidBodyComponent, CollectibleComponent.
-    ///
-    /// Физические тела НЕ сериализуются — они пересоздаются после загрузки
-    /// в Scene::OnUpdate при обнаружении неинициализированных RigidBodyComponent.
+    // сохраняет все сущности и компоненты сцены в JSON файл и загружает их обратно
+    // сами тела Box2D в файл не пишутся, автоматически создаются заново при первом кадре физики
     class SceneSerializer {
     public:
         SceneSerializer() = delete;
 
-        /// Зарегистрировать именованную текстуру для сериализации
+        // связывает строковое имя текстуры (например "coin") с указателем на Texture2D для записи в JSON
         static void RegisterTexture(const std::string& name, Texture2D* texture);
         static Texture2D* GetTexture(const std::string& name);
         static std::string GetTextureName(const Texture2D* texture);
 
-        /// Сохранить всю сцену в JSON-файл.
+        // записывает текущую сцену на диск в формате JSON
         static bool Save(const Scene& scene, const std::string& filepath);
 
-        /// Загрузить сцену из JSON-файла, заменив все текущие сущности.
-        /// Возвращает true при успешной загрузке.
+        // очищает текущую сцену и восстанавливает все сущности из JSON-файла
         static bool Load(Scene& scene, const std::string& filepath);
     };
 
-} // namespace Engine
+}

@@ -5,6 +5,7 @@
 
 namespace Engine {
 
+    // выдает новый ID, регистрирует сущность и сразу вешает на нее имя (Tag) и координаты (Transform)
     Entity Scene::CreateEntity(const std::string& name) {
         uint32_t id = m_NextID++;
         m_Entities.insert(id);
@@ -13,15 +14,19 @@ namespace Engine {
         return Entity(id, this);
     }
 
+
+
+    // безопасно удаляет сущность со сцены вместе с ее физическим телом Box2D, скриптом и всеми компонентами
     void Scene::DestroyEntity(Entity entity) {
         uint32_t id = entity.GetID();
         if (HasComponent<RigidBodyComponent>(id)) {
             auto& rb = GetComponent<RigidBodyComponent>(id);
+            // b2Body_IsValid проверяет, существует ли еще это тело в мире Box2D перед удалением
             if (rb.Initialized && b2Body_IsValid(rb.BodyId)) {
                 b2DestroyBody(rb.BodyId);
             }
         }
-        // Вызов OnDestroy для скриптов
+        // вызываем OnDestroy у привязанного скрипта и освобождаем его память
         if (HasComponent<NativeScriptComponent>(id)) {
             auto& nsc = GetComponent<NativeScriptComponent>(id);
             if (nsc.Instance) {
@@ -30,18 +35,22 @@ namespace Engine {
                 nsc.Instance = nullptr;
             }
         }
+        // удаляем записи с этим id из всех таблиц компонентов
         for (auto& [type, arr] : m_Arrays)
             arr->Remove(id);
         m_Entities.erase(id);
     }
 
-    // Система физики и скриптов
+
+
+    // главный шаг обновления сцены: физика + пользовательские скрипты
     void Scene::OnUpdate(float dt, PhysicsWorld& physics) {
-        // 1. Инициализация твёрдых тел (Box2D)
+        // 1. создаем тела в Box2D для всех новых или только что загруженных из JSON компонентов RigidBody
         Each<RigidBodyComponent>([&](uint32_t id, RigidBodyComponent& rb) {
             if (rb.Initialized) return;
             if (!HasComponent<TransformComponent>(id)) return;
             auto& tc = GetComponent<TransformComponent>(id);
+            // сущностям со скриптом (игроку) блокируем вращение, чтобы кубик персонажа не кувыркался на углах
             bool lockRot = HasComponent<NativeScriptComponent>(id);
             rb.BodyId = physics.CreateBody(
                 rb.Type, tc.Position, rb.HalfSize, rb.Density, rb.Friction,
@@ -49,7 +58,7 @@ namespace Engine {
             rb.Initialized = true;
         });
 
-        // 2. Выполнение нативных скриптов
+        // 2. запускаем скрипты поведения (при первом кадре создаем объект скрипта через CreateFunc и зовем OnCreate)
         Each<NativeScriptComponent>([&](uint32_t id, NativeScriptComponent& nsc) {
             if (!nsc.Instance) {
                 if (!nsc.CreateFunc) return;
@@ -60,10 +69,10 @@ namespace Engine {
             nsc.Instance->OnUpdate(dt);
         });
 
-        // 3. Шаг физической симуляции
+        // 3. рассчитываем физику и столкновения в Box2D за время кадра dt
         physics.Step(dt);
 
-        // 4. Синхронизация Transform <- RigidBody
+        // 4. копируем новые координаты и углы динамических тел из Box2D обратно в TransformComponent для отрисовки
         Each<RigidBodyComponent>([&](uint32_t id, RigidBodyComponent& rb) {
             if (!rb.Initialized) return;
             if (rb.Type == BodyType::Static) return;
@@ -74,11 +83,12 @@ namespace Engine {
         });
     }
 
-    // Система рендеринга
+    
+
+    // отрисовывает все сущности со спрайтами за один пакетный проход Renderer2D
     void Scene::OnRender(const Camera2D& camera) {
         Renderer2D::BeginScene(camera);
 
-        // Спрайты
         Each<SpriteComponent>([&](uint32_t id, SpriteComponent& sc) {
             if (!HasComponent<TransformComponent>(id)) return;
             auto& tc = GetComponent<TransformComponent>(id);
@@ -91,4 +101,4 @@ namespace Engine {
         Renderer2D::EndScene();
     }
 
-} // namespace Engine
+}

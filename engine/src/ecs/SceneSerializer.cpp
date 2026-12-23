@@ -10,6 +10,7 @@ using json = nlohmann::json;
 
 namespace Engine {
 
+    // двусторонний реестр текстур: чтобы при сохранении узнать имя текстуры по указателю, а при загрузке наоборот
     static std::unordered_map<std::string, Texture2D*> s_NameToTexture;
     static std::unordered_map<const Texture2D*, std::string> s_TextureToName;
 
@@ -30,7 +31,7 @@ namespace Engine {
         return it != s_TextureToName.end() ? it->second : "";
     }
 
-    // Вспомогательные функции конвертации векторов в JSON и обратно
+    // перевод математических векторов glm в JSON-массивы [x, y] и обратно
     static json Vec2ToJson(const glm::vec2& v) {
         return json::array({v.x, v.y});
     }
@@ -45,7 +46,9 @@ namespace Engine {
                 j[2].get<float>(), j[3].get<float>()};
     }
 
-    // Сохранение сцены
+
+
+    // обходит все сущности сцены, собирает их компоненты в JSON-объект и записывает в файл
     bool SceneSerializer::Save(const Scene& scene, const std::string& filepath) {
         json root;
         root["version"] = 1;
@@ -55,7 +58,7 @@ namespace Engine {
             json entity;
             entity["id"] = id;
 
-            // Тег (имя)
+            // сохраняем имя сущности
             std::string entityName = "Entity";
             if (scene.HasComponent<TagComponent>(id)) {
                 auto& tag = const_cast<Scene&>(scene).GetComponent<TagComponent>(id);
@@ -63,7 +66,7 @@ namespace Engine {
                 entity["tag"] = {{"name", tag.Name}};
             }
 
-            // Трансформация
+            // сохраняем позицию, поворот и масштаб
             if (scene.HasComponent<TransformComponent>(id)) {
                 auto& tc = const_cast<Scene&>(scene).GetComponent<TransformComponent>(id);
                 entity["transform"] = {
@@ -73,7 +76,7 @@ namespace Engine {
                 };
             }
 
-            // Спрайт
+            // сохраняем цвет спрайта и строковое имя его текстуры
             if (scene.HasComponent<SpriteComponent>(id)) {
                 auto& sc = const_cast<Scene&>(scene).GetComponent<SpriteComponent>(id);
                 std::string texName = GetTextureName(sc.Texture);
@@ -90,7 +93,7 @@ namespace Engine {
                 };
             }
 
-            // Собираемый предмет
+            // сохраняем настройки монетки
             if (scene.HasComponent<CollectibleComponent>(id)) {
                 auto& cc = const_cast<Scene&>(scene).GetComponent<CollectibleComponent>(id);
                 entity["collectible"] = {
@@ -101,12 +104,12 @@ namespace Engine {
                 };
             }
 
-            // Скрипт
+            // отмечаем наличие скрипта управления игроком
             if (entityName == "Player" || scene.HasComponent<NativeScriptComponent>(id)) {
                 entity["script"] = {{"type", "PlayerController"}};
             }
 
-            // Твёрдое тело (физика)
+            // сохраняем параметры физического тела
             if (scene.HasComponent<RigidBodyComponent>(id)) {
                 auto& rb = const_cast<Scene&>(scene).GetComponent<RigidBodyComponent>(id);
                 entity["rigidbody"] = {
@@ -125,6 +128,7 @@ namespace Engine {
             LOG_ERROR("SceneSerializer: Cannot open file for writing: %s", filepath.c_str());
             return false;
         }
+        // dump(2) красиво форматирует JSON с отступами в 2 пробела
         out << root.dump(2);
         out.close();
 
@@ -132,7 +136,9 @@ namespace Engine {
         return true;
     }
 
-    // Загрузка сцены
+
+
+    // читает JSON файл, удаляет старые объекты со сцены и заново создает все сущности и компоненты
     bool SceneSerializer::Load(Scene& scene, const std::string& filepath) {
         std::ifstream in(filepath);
         if (!in.is_open()) {
@@ -149,12 +155,12 @@ namespace Engine {
         }
         in.close();
 
-        // Очистка текущей сцены
-        auto entityIds = scene.GetEntities(); // копия списка ID
+        // копируем множество ID перед удалением, чтобы не менять контейнер во время итерации по нему
+        auto entityIds = scene.GetEntities();
         for (uint32_t id : entityIds)
             scene.DestroyEntity(Entity(id, &scene));
 
-        // Загрузка сущностей
+        // по очереди восстанавливаем каждую сущность из массива entities
         for (auto& jEntity : root["entities"]) {
             if (jEntity.contains("tilemap") && !jEntity.contains("sprite")) continue;
 
@@ -164,7 +170,7 @@ namespace Engine {
 
             Entity entity = scene.CreateEntity(name);
 
-            // Трансформация
+            // восстанавливаем трансформацию
             if (jEntity.contains("transform")) {
                 auto& tc = entity.GetComponent<TransformComponent>();
                 auto& jt = jEntity["transform"];
@@ -173,7 +179,7 @@ namespace Engine {
                 if (jt.contains("scale"))    tc.Scale    = JsonToVec2(jt["scale"]);
             }
 
-            // Спрайт
+            // восстанавливаем спрайт и находим указатель на загруженную текстуру по ее имени
             if (jEntity.contains("sprite")) {
                 auto& js = jEntity["sprite"];
                 SpriteComponent sc;
@@ -188,7 +194,7 @@ namespace Engine {
                 entity.AddComponent<SpriteComponent>(sc);
             }
 
-            // Собираемый предмет
+            // восстанавливаем компонент собираемой монеты
             if (jEntity.contains("collectible") || name.find("Coin") != std::string::npos) {
                 CollectibleComponent cc;
                 if (jEntity.contains("collectible")) {
@@ -205,7 +211,7 @@ namespace Engine {
                 entity.AddComponent<CollectibleComponent>(cc);
             }
 
-            // Твёрдое тело (физика)
+            // восстанавливаем описание физического тела (Initialized = false заставит Scene::OnUpdate создать его в Box2D)
             if (jEntity.contains("rigidbody")) {
                 auto& jr = jEntity["rigidbody"];
                 RigidBodyComponent rb;
@@ -213,7 +219,7 @@ namespace Engine {
                 if (jr.contains("halfSize")) rb.HalfSize = JsonToVec2(jr["halfSize"]);
                 if (jr.contains("density"))  rb.Density  = jr["density"].get<float>();
                 if (jr.contains("friction")) rb.Friction = jr["friction"].get<float>();
-                rb.Initialized = false; // физика пересоздаст тело при следующем обновлении
+                rb.Initialized = false;
                 entity.AddComponent<RigidBodyComponent>(rb);
             }
         }

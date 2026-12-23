@@ -7,7 +7,10 @@
 
 namespace Engine {
 
-    // ShaderDataType — описывает тип одного вершинного атрибута
+
+
+
+    // типы данных вершинных атрибутов для передачи в шейдер (позиция, цвет, UV-координаты и тд)
     enum class ShaderDataType : uint8_t {
         None = 0,
         Float, Float2, Float3, Float4,
@@ -15,10 +18,16 @@ namespace Engine {
         Bool
     };
 
+    // возвращает размер типа в байтах
     uint32_t ShaderDataTypeSize(ShaderDataType type);
+    // возвращает количество чисел внутри типа (например у Float4 их 4)
     uint32_t ShaderDataTypeComponentCount(ShaderDataType type);
 
-    // BufferElement — один именованный атрибут внутри разметки буфера
+
+
+
+
+    // описание одного поля вершины в буфере (имя в шейдере, тип, размер и смещение в байтах от начала вершины)
     struct BufferElement {
         std::string    Name;
         ShaderDataType Type       = ShaderDataType::None;
@@ -30,7 +39,11 @@ namespace Engine {
         BufferElement(ShaderDataType type, const std::string& name, bool normalized = false);
     };
 
-    // BufferLayout — упорядоченный список атрибутов; вычисляет шаг (stride) и смещения (offset)
+
+
+
+
+    // схема памяти одной вершины: автоматически считает смещение каждого поля (offset) и общий шаг вершины (stride)
     class BufferLayout {
     public:
         BufferLayout() = default;
@@ -39,6 +52,7 @@ namespace Engine {
         uint32_t GetStride() const { return m_Stride; }
         const std::vector<BufferElement>& GetElements() const { return m_Elements; }
 
+        // методы begin/end позволяют удобно перебирать layout через цикл for (const auto& elem : layout)
         auto begin() const { return m_Elements.begin(); }
         auto end()   const { return m_Elements.end();   }
 
@@ -49,9 +63,15 @@ namespace Engine {
         uint32_t                   m_Stride = 0;
     };
 
-    // Вершинный буфер (VBO)
+
+
+
+
+
+    // вершинный буфер OpenGL (VBO): хранит массив вершин в памяти видеокарты
     class VertexBuffer {
     public:
+        // если data == nullptr, создает динамический буфер для регулярного обновления каждый кадр
         VertexBuffer(const void* data, uint32_t size);
         ~VertexBuffer();
 
@@ -65,11 +85,16 @@ namespace Engine {
         const BufferLayout& GetLayout() const      { return m_Layout; }
 
     private:
-        uint32_t     m_RendererID = 0;
+        uint32_t     m_RendererID = 0; // числовой ID буфера внутри OpenGL
         BufferLayout m_Layout;
     };
 
-    // Индексный буфер (EBO)
+
+
+
+
+
+    // индексный буфер OpenGL (EBO): хранит порядок соединения вершин в треугольники, чтобы не дублировать общие вершины
     class IndexBuffer {
     public:
         IndexBuffer(const uint32_t* indices, uint32_t count);
@@ -88,7 +113,11 @@ namespace Engine {
         uint32_t m_Count      = 0;
     };
 
-    // Массив вершин (VAO) — связывает VBO и опциональный EBO вместе
+
+
+    
+
+    // объект массива вершин OpenGL (VAO): запоминает связь между VBO, разметкой атрибутов и индексным буфером EBO
     class VertexArray {
     public:
         VertexArray();
@@ -100,7 +129,9 @@ namespace Engine {
         void Bind()   const;
         void Unbind() const;
 
+        // привязывает вершинный буфер и настраивает указатели атрибутов glVertexAttribPointer по его схеме
         void AddVertexBuffer(const std::shared_ptr<VertexBuffer>& vbo);
+        // привязывает индексный буфер к этому VAO
         void SetIndexBuffer (const std::shared_ptr<IndexBuffer>&  ebo);
 
         const std::vector<std::shared_ptr<VertexBuffer>>& GetVertexBuffers() const { return m_VertexBuffers; }

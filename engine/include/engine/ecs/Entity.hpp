@@ -4,17 +4,11 @@
 
 namespace Engine {
 
-    class Scene;  // предварительное объявление
+    class Scene;  // объявление сцены
 
-    /// @brief Лёгкий хэндл сущности внутри Scene.
-    ///
-    /// Entity — это просто целочисленный ID и указатель на владеющую
-    /// сцену Scene. Весь доступ к компонентам идёт через Scene.
-    ///
-    /// Использование:
-    ///   Entity player = scene.CreateEntity("Player");
-    ///   player.AddComponent<TransformComponent>(glm::vec2{0,5}, 0.0f, glm::vec2{1});
-    ///   player.AddComponent<SpriteComponent>(glm::vec4{1,0.85,0.1,1});
+    // легкая обертка над игровым объектом (хранит только числовой ID и указатель на сцену)
+    // сама сущность не хранит компоненты внутри себя, а перенаправляет все запросы в Scene
+
     class Entity {
     public:
         Entity() = default;
@@ -23,22 +17,28 @@ namespace Engine {
         uint32_t GetID()    const { return m_ID; }
         Scene*   GetScene() const { return m_Scene; }
 
-        /// Добавить компонент (создаётся на месте).
+
+
+        // шаблон добавления любого компонента T к этой сущности (аргументы идут в конструктор T)
         template <typename T, typename... Args>
         T& AddComponent(Args&&... args);
 
-        /// Получить изменяемую ссылку на компонент.
+        // шаблон получения ссылки на компонент типа T у этой сущности
         template <typename T>
         T& GetComponent();
 
-        /// Проверить, есть ли у сущности компонент данного типа.
+        // шаблон проверки, есть ли у этой сущности компонент типа T
         template <typename T>
         bool HasComponent() const;
 
-        /// Удалить компонент.
+        // шаблон удаления компонента типа T у этой сущности
         template <typename T>
         void RemoveComponent();
 
+
+
+
+        //перегрузка, позволяет проверять сущность на существование на сравнение
         operator bool()  const { return m_ID != 0; }
         bool operator==(const Entity& o) const { return m_ID == o.m_ID; }
         bool operator!=(const Entity& o) const { return m_ID != o.m_ID; }
@@ -48,4 +48,4 @@ namespace Engine {
         Scene*   m_Scene = nullptr;
     };
 
-} // namespace Engine
+}

@@ -8,27 +8,23 @@
 
 namespace Engine {
 
-    /// @brief Управляет звуковыми эффектами через SFML Audio.
-    ///
-    /// Использование:
-    ///   AudioManager audio;
-    ///   audio.LoadSound("jump", "assets/audio/jump.wav");
-    ///   audio.PlaySound("jump");
+    // SFML Audio
     class AudioManager {
     public:
         AudioManager()  = default;
         ~AudioManager() = default;
 
-        // Звуковые эффекты
-        /// Предзагрузить звуковой эффект из файла.
+        // загружает звуковой файл с диска в память
         void LoadSound(const std::string& name, const std::string& path);
 
-        /// Воспроизвести предзагруженный звуковой эффект.
+        // проигрывает ранее загруженный звук с громкостью 100
         void PlaySound(const std::string& name, float volume = 100.0f);
 
     private:
+        // словарь загруженных аудиоданных (имя звука -> буфер с сэмплами в памяти)
         std::unordered_map<std::string, sf::SoundBuffer> m_Buffers;
+        // список сейчас играющих звуков (std::list не двигает элементы в памяти при вставке)
         std::list<sf::Sound>                             m_ActiveSounds;
     };
 
-} // namespace Engine
+} 

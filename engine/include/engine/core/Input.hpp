@@ -8,27 +8,22 @@
 
 namespace Engine {
 
-    /// @brief Статический менеджер ввода, обрабатывающий события окна.
-    ///
-    /// Событийная модель для обхода проблем аппаратного опроса IOKit/HID на macOS.
-    /// Использование:
-    ///   if (Input::IsKeyPressed(sf::Keyboard::Key::A)) { ... }
-    ///   glm::vec2 mouse = Input::GetMousePosition();
+    // статический класс для проверки нажатий клавиш и мыши
     class Input {
     public:
         Input() = delete;
 
-        /// Обновляет внутреннее состояние клавиш и кнопок мыши по событиям окна.
+        // принимает событие SFML и обновляет сдоварь-таблицу зажатых клавиш и кнопок мыши
         static void ProcessEvent(const sf::Event& event);
 
-        /// Возвращает true, пока клавиша удерживается нажатой.
+        // true, пока указанная клавиша зажата
         static bool IsKeyPressed(sf::Keyboard::Key key);
 
-        /// Возвращает true, пока кнопка мыши удерживается нажатой.
+        // true, пока указанная кнопка мыши зажата
         static bool IsMouseButtonPressed(sf::Mouse::Button button);
 
-        /// Позиция курсора мыши относительно рабочего стола.
+        // возвр координаты курсора мыши на экране
         static glm::vec2 GetMousePosition();
     };
 
-} // namespace Engine
+} 
