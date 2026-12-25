@@ -6,8 +6,8 @@
 
 namespace Engine {
 
-    // управляющие ANSI-коды для окраски текста в консоли
-    static constexpr const char* ANSI_RESET  = "\033[0m";
+    // управляющие ANSI коды для окраски текста в консоли
+    static constexpr const char* ANSI_RESET  = "\033[0m"; // сбрасывает цвет текста обратно на стандартный
     static constexpr const char* ANSI_YELLOW = "\033[33m";
     static constexpr const char* ANSI_RED    = "\033[31m";
     static constexpr const char* ANSI_GREEN  = "\033[32m";
@@ -23,10 +23,10 @@ namespace Engine {
 
     // методы с переменным числом аргументов (...): va_start и va_end собирают аргументы в список va_list
     void Logger::Info(const char* fmt, ...) {
-        std::va_list args;
-        va_start(args, fmt);
-        Log(Level::Info, fmt, args);
-        va_end(args);
+        std::va_list args; // список аргументов переменной длины
+        va_start(args, fmt); // собираем аргументы в список
+        Log(Level::Info, fmt, args); // вызываем общую внутреннюю функцию печати
+        va_end(args); // освобождаем ресурсы, связанные со списком аргументов
     }
 
 

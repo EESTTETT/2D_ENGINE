@@ -14,7 +14,7 @@ namespace Engine {
         LOG_INFO("Creating window: \"%s\" (%u x %u)",
                  m_Data.Title.c_str(), m_Data.Width, m_Data.Height);
 
-        // запрашиваем у системы современный контекст OpenGL 3.3 Core Profile (обязательно для macOS)
+        // запрашиваем у системы современный контекст OpenGL Core Profile
         sf::ContextSettings settings;
         settings.depthBits         = 24; // 24 бита на буфер глубины
         settings.stencilBits       = 8;  // 8 бит на буфер трафарета
@@ -23,7 +23,7 @@ namespace Engine {
         settings.minorVersion      = 3;
         settings.attributeFlags    = sf::ContextSettings::Core;
 
-        // открываем оконный режим через конструктор SFML 3
+        // открываем оконный режим через конструктор SFML
         m_Window = std::make_unique<sf::Window>(
             sf::VideoMode({m_Data.Width, m_Data.Height}),
             m_Data.Title,

@@ -9,9 +9,9 @@ namespace Engine {
     Entity Scene::CreateEntity(const std::string& name) {
         uint32_t id = m_NextID++;
         m_Entities.insert(id);
-        AddComponent<TagComponent>(id, TagComponent{name});
-        AddComponent<TransformComponent>(id);
-        return Entity(id, this);
+        AddComponent<TagComponent>(id, TagComponent{name}); // сразу вешаем на сущность имя (TagComponent)
+        AddComponent<TransformComponent>(id); // сразу вешаем на сущность координаты (TransformComponent)
+        return Entity(id, this); // id и указатель на сцену
     }
 
 

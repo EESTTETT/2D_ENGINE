@@ -3,12 +3,12 @@
 
 namespace Engine {
 
-    // таблицы текущего состояния: зажата ли клавиша клавиатуры или кнопка мыши в данный момент
+    // таблицы текущего состояния: зажата ли клавиша клавиатуры или кнопка мыши сейчас
     static std::unordered_map<sf::Keyboard::Key, bool> s_KeyStates;
     static std::unordered_map<sf::Mouse::Button, bool> s_MouseStates;
 
+
     // переводит физический скан-код кнопки в стандартный код клавиши SFML
-    // благодаря этому управление WASD работает одинаково на английской и русской раскладке
     static sf::Keyboard::Key ScancodeToKey(sf::Keyboard::Scan scan) {
         using S = sf::Keyboard::Scan;
         using K = sf::Keyboard::Key;
@@ -52,16 +52,18 @@ namespace Engine {
 
 
     
-    // разбирает событие окна SFML 3 (методы event.is<T> и event.getIf<T> проверяют тип события внутри sf::Event)
+    // разбирает событие окна SFML
     void Input::ProcessEvent(const sf::Event& event) {
-        // если свернули окно или переключились в другую программу, сбрасываем зажатые кнопки, чтобы персонаж не бежал сам
-        if (event.is<sf::Event::FocusLost>()) {
+
+        // если свернули окно, сбрасываем зажатые кнопки, чтобы персонаж не бежал сам
+        if (event.is<sf::Event::FocusLost>()) { //метод sfml, который проверяет «окно потеряло фокус?
             s_KeyStates.clear();
             s_MouseStates.clear();
             return;
         }
+
         // нажатие клавиши: отмечаем и логический код, и физическую клавишу по скан-коду
-        if (const auto* kp = event.getIf<sf::Event::KeyPressed>()) {
+        if (const auto* kp = event.getIf<sf::Event::KeyPressed>()) { // метод sfml нажатие клавиши
             if (kp->code != sf::Keyboard::Key::Unknown) {
                 s_KeyStates[kp->code] = true;
             }
@@ -70,8 +72,9 @@ namespace Engine {
                 s_KeyStates[physicalKey] = true;
             }
         }
+
         // отпускание клавиши
-        if (const auto* kr = event.getIf<sf::Event::KeyReleased>()) {
+        if (const auto* kr = event.getIf<sf::Event::KeyReleased>()) { // метод sfml отпускание клавиши
             if (kr->code != sf::Keyboard::Key::Unknown) {
                 s_KeyStates[kr->code] = false;
             }
@@ -80,6 +83,7 @@ namespace Engine {
                 s_KeyStates[physicalKey] = false;
             }
         }
+
         // нажатие и отпускание кнопок мыши
         if (const auto* mbp = event.getIf<sf::Event::MouseButtonPressed>()) {
             s_MouseStates[mbp->button] = true;
